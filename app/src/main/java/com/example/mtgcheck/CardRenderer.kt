@@ -1,0 +1,667 @@
+package com.example.mtgcheck
+
+import android.graphics.Bitmap
+import android.graphics.Canvas
+import android.graphics.Color
+import android.graphics.Paint
+import android.text.StaticLayout
+import android.text.TextPaint
+import androidx.core.content.res.ResourcesCompat
+import android.content.Context
+import android.graphics.ColorMatrix
+import android.graphics.ColorMatrixColorFilter
+import android.graphics.Rect
+import android.graphics.Typeface
+import android.text.SpannableString
+import android.text.Spanned
+import android.text.style.MetricAffectingSpan
+import android.util.Log
+
+
+object CardRenderer {
+
+    fun createCardBitmap(
+        context: Context,
+        card: CardResponse,
+        showArtwork: Boolean = true,
+        artworkMap: Map<String, Bitmap>? = emptyMap()
+    ): Bitmap {
+
+        val faces = getPrintableFaces(card)
+
+        val baseWidth = 384
+        val scaleFactor = 3f   // <-- QUI controlli la grandezza
+
+        val width = (baseWidth * scaleFactor).toInt()
+        val scale = scaleFactor
+        val manaTypeface =
+            ResourcesCompat.getFont(
+                context,
+                R.font.mana
+            )
+
+        val totalHeight =
+            faces.sumOf {
+                calculateFaceHeight(
+                    it,
+                    width,
+                    scale,
+                    showArtwork,
+                    context
+                )
+            } +
+                    ((faces.size - 1) * (20 * scale).toInt())
+
+        val bitmap = Bitmap.createBitmap(
+            width,
+            totalHeight,
+            Bitmap.Config.ARGB_8888
+        )
+
+        val canvas = Canvas(bitmap)
+
+        canvas.drawColor(Color.WHITE)
+
+        var currentY = 0
+
+        faces.forEachIndexed { index, face ->
+
+            val artBitmap =
+                if (showArtwork)
+                    artworkMap?.get(face.name)
+                else
+                    null
+
+            currentY =
+                drawFace(
+                    context,
+                    canvas,
+                    face,
+                    artBitmap,
+                    currentY,
+                    width,
+                    scale,
+                    manaTypeface
+                )
+
+            if (index < faces.lastIndex) {
+
+                canvas.drawLine(
+                    0f,
+                    currentY.toFloat(),
+                    width.toFloat(),
+                    currentY.toFloat(),
+                    Paint().apply {
+                        color = Color.BLACK
+                        strokeWidth = 2f * scale
+                    }
+                )
+
+                currentY +=
+                    (20 * scale).toInt()
+            }
+        }
+
+        return bitmap
+    }
+}
+
+private fun calculateFaceHeight(
+    face: CardFace,
+    width: Int,
+    scale: Float,
+    showArtwork: Boolean,
+    context: Context
+): Int {
+
+    val margin = 0
+
+    val typePaint = TextPaint().apply {
+        textSize = 22f * scale
+        isAntiAlias = true
+    }
+
+    val rulesPaint = TextPaint().apply {
+        textSize = 18f * scale
+        isAntiAlias = true
+    }
+
+    // stessa identica altezza usata in drawFace
+    val artHeight =
+        if (showArtwork)
+            ((width - margin * 2) * 0.72f).toInt()
+        else
+            0
+
+    val typeLayout =
+        StaticLayout.Builder
+            .obtain(
+                face.type_line ?: "",
+                0,
+                (face.type_line ?: "").length,
+                typePaint,
+                width - margin * 2
+            )
+            .build()
+
+    // stessa identica logica usata in drawFace
+    val spannable =
+        createManaSpannable(
+            context,
+            face.oracle_text ?: ""
+        )
+
+    val oracleLayout =
+        StaticLayout.Builder
+            .obtain(
+                spannable,
+                0,
+                spannable.length,
+                rulesPaint,
+                width - margin * 2
+            )
+            .build()
+
+    var height = 0
+
+    // Nome
+    height += (40 * scale).toInt()
+
+    // spazio sotto nome
+    height += (20 * scale).toInt()
+
+    // artwork
+    height += artHeight
+
+    // spazio artwork
+    height += (10 * scale).toInt()
+
+    // type line
+    height += typeLayout.height
+
+    // spazio type
+    height += (20 * scale).toInt()
+
+    // oracle
+    height += oracleLayout.height
+
+    // spazio oracle
+    height += (30 * scale).toInt()
+
+    // power/toughness
+    if (
+        buildStats(
+            face.power,
+            face.toughness,
+            face.loyalty,
+            face.defense
+        ).isNotBlank()
+    ) {
+        height += (40 * scale).toInt()
+    }
+
+    // margine finale
+    height += (20 * scale).toInt()
+
+    return height
+}
+private fun drawFace(
+    context: Context,
+    canvas: Canvas,
+    face: CardFace,
+    artBitmap: Bitmap?,
+    startY: Int,
+    width: Int,
+    scale: Float,
+    manaTypeface: Typeface?
+): Int {
+
+    val margin = 0//(10 * scale).toInt()
+
+    val titlePaint = Paint().apply {
+        color = Color.BLACK
+        textSize = 22f * scale
+        isAntiAlias = true
+    }
+
+    val typePaint = TextPaint().apply {
+        color = Color.BLACK
+        textSize = 22f * scale
+        isAntiAlias = true
+    }
+
+    val rulesPaint = TextPaint().apply {
+        color = Color.BLACK
+        textSize = 18f * scale
+        isAntiAlias = true
+    }
+
+    val manaPaint = Paint().apply {
+        color = Color.BLACK
+        textSize = 20f * scale
+        isAntiAlias = true
+        typeface = manaTypeface
+    }
+
+    var currentY = startY
+
+    // -------------------
+    // Nome + Mana Cost
+    // -------------------
+
+    val manaCost =
+        normalizeManaSymbols(
+            face.mana_cost ?: ""
+        )
+
+    val manaWidth =
+        manaPaint.measureText(manaCost)
+
+    val maxNameWidth =
+        width - manaWidth - (margin * 2)
+
+    var displayName = face.name
+
+    while (
+        titlePaint.measureText(displayName) > maxNameWidth &&
+        displayName.length > 3
+    ) {
+        displayName =
+            displayName.dropLast(1)
+    }
+
+    if (displayName != face.name) {
+        displayName += "..."
+    }
+
+    currentY += (40 * scale).toInt()
+
+    canvas.drawText(
+        displayName,
+        margin.toFloat(),
+        currentY.toFloat(),
+        titlePaint
+    )
+
+    canvas.drawText(
+        manaCost,
+        width - manaWidth - margin.toFloat(),
+        currentY.toFloat(),
+        manaPaint
+    )
+
+    currentY += (20 * scale).toInt()
+
+    // -------------------
+    // Artwork
+    // -------------------
+
+
+    val artHeight = (300 * scale).toInt()
+
+    val artRect = Rect(
+        margin,
+        currentY,
+        width - margin,
+        currentY + artHeight
+    )
+
+    if (artBitmap != null) {
+
+        val dithArt = applyDitheringToArtwork(artBitmap)
+
+
+        canvas.drawBitmap(
+            dithArt,
+            null,
+            artRect,
+            null
+        )
+
+        canvas.drawRect(
+            artRect,
+            Paint().apply {
+                color = Color.BLACK
+                style = Paint.Style.STROKE
+                strokeWidth = 2f * scale
+            }
+        )
+
+    } else {
+
+        canvas.drawRect(
+            artRect,
+            Paint().apply {
+                color = Color.WHITE
+                style = Paint.Style.FILL
+            }
+        )
+
+        canvas.drawRect(
+            artRect,
+            Paint().apply {
+                color = Color.BLACK
+                style = Paint.Style.STROKE
+                strokeWidth = 2f * scale
+            }
+        )
+    }
+
+    currentY +=
+        artHeight +
+                (10 * scale).toInt()
+
+    // -------------------
+    // Type Line
+    // -------------------
+
+    val typeText =
+        face.type_line ?: ""
+
+    val typeLayout =
+        StaticLayout.Builder
+            .obtain(
+                typeText,
+                0,
+                typeText.length,
+                typePaint,
+                width - margin * 2
+            )
+            .build()
+
+    canvas.save()
+
+    canvas.translate(
+        margin.toFloat(),
+        currentY.toFloat()
+    )
+
+    typeLayout.draw(canvas)
+
+    canvas.restore()
+
+    currentY +=
+        typeLayout.height +
+                (20 * scale).toInt()
+
+    // -------------------
+    // Oracle Text
+    // -------------------
+
+    val spannable =
+        createManaSpannable(
+            context,
+            face.oracle_text ?: ""
+        )
+
+    val oracleLayout =
+        StaticLayout.Builder
+            .obtain(
+                spannable,
+                0,
+                spannable.length,
+                rulesPaint,
+                width - margin * 2
+            )
+            .build()
+
+    canvas.save()
+
+    canvas.translate(
+        margin.toFloat(),
+        currentY.toFloat()
+    )
+
+    oracleLayout.draw(canvas)
+
+    canvas.restore()
+
+    currentY +=
+        oracleLayout.height +
+                (30 * scale).toInt()
+
+    // -------------------
+    // Power / Toughness
+    // -------------------
+
+    val stats =
+        buildStats(
+            face.power,
+            face.toughness,
+            face.loyalty,
+            face.defense
+        )
+
+    if (stats.isNotBlank()) {
+
+        val statsWidth =
+            titlePaint.measureText(stats)
+
+        canvas.drawText(
+            stats,
+            width - statsWidth - margin.toFloat(),
+            currentY.toFloat(),
+            titlePaint
+        )
+
+        currentY +=
+            (40 * scale).toInt()
+    }
+
+    return currentY +
+            (20 * scale).toInt()
+}
+
+private fun getPrintableFaces(
+    card: CardResponse
+): List<CardFace> {
+
+    if (!card.card_faces.isNullOrEmpty()) {
+        return card.card_faces
+    }
+
+    return listOf(
+        CardFace(
+            card.name,
+            card.mana_cost,
+            card.type_line,
+            card.oracle_text,
+            card.image_uris,
+            card.power,
+            card.toughness,
+            card.loyalty,
+            card.defense
+        )
+    )
+
+
+}
+
+
+class CustomTypefaceSpan(
+    private val typeface: Typeface
+) : MetricAffectingSpan() {
+
+    override fun updateDrawState(
+        tp: TextPaint
+    ) {
+        tp.typeface = typeface
+    }
+
+    override fun updateMeasureState(
+        tp: TextPaint
+    ) {
+        tp.typeface = typeface
+    }
+}
+
+fun createManaSpannable(
+    context: Context,
+    text: String
+): SpannableString {
+
+    val manaTypeface =
+        ResourcesCompat.getFont(
+            context,
+            R.font.mana
+        )
+
+    val normalizedText =
+        normalizeManaSymbols(text)
+
+    val spannable =
+        SpannableString(normalizedText)
+
+    val regex =
+        Regex("\\{[^}]+\\}")
+
+    regex.findAll(normalizedText).forEach { match ->
+
+        spannable.setSpan(
+            CustomTypefaceSpan(
+                manaTypeface!!
+            ),
+            match.range.first,
+            match.range.last + 1,
+            Spanned.SPAN_EXCLUSIVE_EXCLUSIVE
+        )
+    }
+    return spannable
+}
+
+
+
+fun manaToFont(text: String): String {
+
+    return text
+        .replace("{W}", "w")
+        .replace("{U}", "u")
+        .replace("{B}", "b")
+        .replace("{R}", "r")
+        .replace("{G}", "g")
+        .replace("{T}", "t")
+        .replace("{X}", "x")
+}
+
+fun normalizeManaSymbols(text: String): String {
+
+    var result = text
+
+
+
+
+    // prima gli ibridi
+    val hybridRegex =
+        Regex("\\{([^}/]+?)/([^}]+?)\\}")
+
+    result = hybridRegex.replace(result) { match ->
+
+        "({${match.groupValues[1]}}/{${match.groupValues[2]}})"
+    }
+
+    // poi gli altri simboli
+    result = result
+        .replace("{T}", "{tap}")
+        .replace("{Q}", "{untap} ")
+        .replace("{∞}", "{infinity} ")
+        .replace("{P}", "{paw} ")
+
+    return result
+}
+
+fun copyBitmap(bitmap: Bitmap): Bitmap {
+    return bitmap.copy(
+        Bitmap.Config.ARGB_8888,
+        false
+    )
+}
+fun toGrayscale(src: Bitmap): Bitmap {
+
+    val bitmap = Bitmap.createBitmap(
+        src.width,
+        src.height,
+        Bitmap.Config.ARGB_8888
+    )
+
+    val canvas = Canvas(bitmap)
+
+    val paint = Paint()
+
+    val matrix = ColorMatrix().apply {
+        setSaturation(0f)
+    }
+
+    paint.colorFilter =
+        ColorMatrixColorFilter(matrix)
+
+    canvas.drawBitmap(
+        src,
+        0f,
+        0f,
+        paint
+    )
+
+    return bitmap
+}
+
+fun adjustContrast(source: Bitmap, value: Float): Bitmap {
+    val result = Bitmap.createBitmap(source.width, source.height, source.config ?: Bitmap.Config.ARGB_8888)
+    val canvas = Canvas(result)
+    val paint = android.graphics.Paint()
+
+    val matrix = ColorMatrix()
+    matrix.set(floatArrayOf(
+        value, 0f, 0f, 0f, 0f,
+        0f, value, 0f, 0f, 0f,
+        0f, 0f, value, 0f, 0f,
+        0f, 0f, 0f, 1f, 0f
+    ))
+
+    paint.colorFilter = ColorMatrixColorFilter(matrix)
+    canvas.drawBitmap(source, 0f, 0f, paint)
+    return result
+}
+
+// 2. Algoritmo di Atkinson (Qualità superiore per stampe termiche)
+fun applyDitheringToArtwork(source: Bitmap): Bitmap {
+    try {
+        // 1. Resize obbligatorio per evitare crash di memoria
+        val scaled = Bitmap.createScaledBitmap(source, 400, 400, true)
+        val workingBitmap = scaled.copy(Bitmap.Config.ARGB_8888, true)
+
+        val width = workingBitmap.width
+        val height = workingBitmap.height
+        val pixels = IntArray(width * height)
+        workingBitmap.getPixels(pixels, 0, width, 0, 0, width, height)
+        val errorBuffer = FloatArray(pixels.size)
+
+        for (i in pixels.indices) {
+            val color = pixels[i]
+            val gray = (0.299 * ((color shr 16) and 0xFF) + 0.587 * ((color shr 8) and 0xFF) + 0.114 * (color and 0xFF)).toInt()
+
+            val oldPixel = gray + errorBuffer[i]
+            val newPixel = if (oldPixel > 128) 255 else 0
+            pixels[i] = if (newPixel == 255) android.graphics.Color.WHITE else android.graphics.Color.BLACK
+
+            val quantError = (oldPixel - newPixel) * 0.125f
+
+            // Distribuzione Atkinson sicura
+            val x = i % width
+            val y = i / width
+
+            if (x + 1 < width) errorBuffer[i + 1] += quantError
+            if (x + 2 < width) errorBuffer[i + 2] += quantError
+            if (y + 1 < height) {
+                if (x > 0) errorBuffer[i + width - 1] += quantError
+                errorBuffer[i + width] += quantError
+                if (x + 1 < width) errorBuffer[i + width + 1] += quantError
+                if (y + 2 < height) errorBuffer[i + 2 * width] += quantError
+            }
+        }
+        workingBitmap.setPixels(pixels, 0, width, 0, 0, width, height)
+        return workingBitmap
+    } catch (e: Exception) {
+        Log.e("DITHER_CRASH", "Errore dithering: ${e.message}")
+        return source // In caso di errore, restituisci l'originale invece di crashare
+    }
+}

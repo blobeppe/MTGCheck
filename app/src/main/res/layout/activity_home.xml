@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/main"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:gravity="top|center"
+    android:orientation="vertical">
+
+    <TextView
+        android:paddingTop="10dp"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="MTGCHECK"
+        android:textSize="35dp"
+        android:textAlignment="center"
+        />
+
+    <Button
+        android:layout_marginTop="100dp"
+        android:id="@+id/searchButton"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="Cerca Carta" />
+
+    <Button
+        android:id="@+id/discord"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="Discord's Chaotic Card"/>
+
+    <Button
+        android:id="@+id/momir"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="Momir Random Vision"/>
+    <Button
+        android:id="@+id/token"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="Token go brr"/>
+
+    <Button
+        android:id="@+id/custom"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="custom token"/>
+
+    <Button
+        android:id="@+id/stampante"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="Connettere stampante"/>
+
+    <Button
+        android:id="@+id/setting"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="opzioni"/>
+
+</LinearLayout>

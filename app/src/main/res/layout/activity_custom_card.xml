@@ -1,0 +1,86 @@
+<?xml version="1.0" encoding="utf-8"?>
+
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent">
+
+    <LinearLayout
+
+        android:id="@+id/main"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:padding="16dp">
+<TextView
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:text="Genera Carta Custom"
+    android:textSize="35dp"
+
+    />
+        <EditText
+            android:id="@+id/nameInput"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:hint="Nome carta"
+            />
+
+        <EditText
+            android:id="@+id/manaInput"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:hint="{3}{G}{G}" />
+
+        <EditText
+            android:id="@+id/typeInput"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:hint="Creature — Elf" />
+
+        <EditText
+            android:id="@+id/rulesInput"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:hint="Testo regole"
+            android:minLines="5"
+            android:gravity="top" />
+
+        <EditText
+            android:id="@+id/powerInput"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:hint="Power" />
+
+        <EditText
+            android:id="@+id/toughnessInput"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:hint="Toughness" />
+
+        <Button
+            android:id="@+id/selectImageButton"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Scegli artwork" />
+
+            <Button
+                android:id="@+id/removeImageButton"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="Rimuovi artwork" />
+
+        <Button
+            android:id="@+id/generateButton"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Genera carta" />
+
+        <ImageView
+            android:id="@+id/previewImage"
+            android:layout_width="match_parent"
+            android:layout_height="400dp"
+            android:adjustViewBounds="true" />
+
+    </LinearLayout>
+
+</ScrollView>
