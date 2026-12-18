@@ -258,10 +258,9 @@ private fun drawFace(
     // Nome + Mana Cost
     // -------------------
 
-    val manaCost =
-        normalizeManaSymbols(
-            face.mana_cost ?: ""
-        )
+    val manaCost = convertManaSymbols(
+        face.mana_cost ?: ""
+    )
 
     val manaWidth =
         manaPaint.measureText(manaCost)
@@ -501,6 +500,101 @@ class CustomTypefaceSpan(
     }
 }
 
+
+fun convertManaSymbols(text: String): String {
+
+    val phyrexianSymbols = mapOf(
+        "W/P" to Pair(0xE600, 0xE618),
+        "U/P" to Pair(0xE601, 0xE618),
+        "B/P" to Pair(0xE602, 0xE618),
+        "R/P" to Pair(0xE603, 0xE618),
+        "G/P" to Pair(0xE604, 0xE618)
+    )
+
+
+
+    val symbols = mapOf(
+        //normal mana
+        "W" to 0xE600,
+        "U" to 0xE601,
+        "B" to 0xE602,
+        "R" to 0xE603,
+        "G" to 0xE604,
+        "C" to 0xE904,
+
+
+
+        "P" to 0xEA32, // Pawprint
+
+
+
+        //generic mana
+        "0" to 0xE605,
+        "1" to 0xE606,
+        "2" to 0xE607,
+        "3" to 0xE608,
+        "4" to 0xE609,
+        "5" to 0xE60A,
+        "6" to 0xE60B,
+        "7" to 0xE60C,
+        "8" to 0xE60D,
+        "9" to 0xE60E,
+        "10" to 0xE60F,
+        "11" to 0xE610,
+        "12" to 0xE611,
+        "13" to 0xE612,
+        "14" to 0xE613,
+        "15" to 0xE614,
+        "16" to 0xE62A,
+        "17" to 0xE62B,
+        "18" to 0xE62C,
+        "19" to 0xE62D,
+        "20" to 0xE62E,
+
+
+
+
+
+        "X" to 0xE615,
+        "Y" to 0xE616,
+        "Z" to 0xE617,
+
+        //tap and untap
+        "T" to 0xE61A,
+        "Q" to 0xE61B,
+
+        //infinite
+        "∞" to 0xE903
+    )
+
+    val regex = Regex("\\{([^}]+)\\}")
+
+    return regex.replace(text) { match ->
+
+        val symbol = match.groupValues[1]
+
+        val phyrexian = phyrexianSymbols[symbol]
+
+        if (phyrexian != null) {
+
+            val mana = String(Character.toChars(phyrexian.first))
+            val phyrexianIcon = String(Character.toChars(phyrexian.second))
+
+            "($mana|$phyrexianIcon)"
+
+        } else {
+
+            val code = symbols[symbol]
+
+            if (code != null) {
+                String(Character.toChars(code))
+            } else {
+                match.value
+            }
+        }
+    }
+}
+
 fun createManaSpannable(
     context: Context,
     text: String
@@ -510,31 +604,29 @@ fun createManaSpannable(
         ResourcesCompat.getFont(
             context,
             R.font.mana
-        )
+        ) ?: return SpannableString(text)
 
-    val normalizedText =
-        normalizeManaSymbols(text)
+    val convertedText =
+        convertManaSymbols(text)
 
     val spannable =
-        SpannableString(normalizedText)
+        SpannableString(convertedText)
 
-    val regex =
-        Regex("\\{[^}]+\\}")
+    // Intervallo Unicode dei simboli del font Mana
+    val regex = Regex("[\\uE600-\\uEAFF]")
 
-    regex.findAll(normalizedText).forEach { match ->
+    regex.findAll(convertedText).forEach { match ->
 
         spannable.setSpan(
-            CustomTypefaceSpan(
-                manaTypeface!!
-            ),
+            CustomTypefaceSpan(manaTypeface),
             match.range.first,
             match.range.last + 1,
             Spanned.SPAN_EXCLUSIVE_EXCLUSIVE
         )
     }
+
     return spannable
 }
-
 
 
 fun manaToFont(text: String): String {
