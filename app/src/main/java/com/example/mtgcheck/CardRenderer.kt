@@ -69,6 +69,8 @@ object CardRenderer {
             val artBitmap =
                 if (showArtwork)
                     artworkMap?.get(face.name)
+                        ?: artworkMap?.get(card.name)
+                        ?: artworkMap?.values?.firstOrNull()
                 else
                     null
 
@@ -81,7 +83,8 @@ object CardRenderer {
                     currentY,
                     width,
                     scale,
-                    manaTypeface
+                    manaTypeface,
+                    showArtwork
                 )
 
             if (index < faces.lastIndex) {
@@ -102,6 +105,10 @@ object CardRenderer {
             }
         }
 
+        if (AppSettings.isGrayscaleEnabled(context)) {
+            return toGrayscale(bitmap)
+        }
+
         return bitmap
     }
 }
@@ -114,24 +121,22 @@ private fun calculateFaceHeight(
     context: Context
 ): Int {
 
-    val margin = 0
+    val margin = (4 * scale).toInt()
 
     val typePaint = TextPaint().apply {
         textSize = 22f * scale
         isAntiAlias = true
+        isFakeBoldText = true
     }
 
     val rulesPaint = TextPaint().apply {
         textSize = 18f * scale
         isAntiAlias = true
+        isFakeBoldText = true
     }
 
     // stessa identica altezza usata in drawFace
-    val artHeight =
-        if (showArtwork)
-            ((width - margin * 2) * 0.72f).toInt()
-        else
-            0
+    val artHeight = (300 * scale).toInt()
 
     val typeLayout =
         StaticLayout.Builder
@@ -213,27 +218,31 @@ private fun drawFace(
     startY: Int,
     width: Int,
     scale: Float,
-    manaTypeface: Typeface?
+    manaTypeface: Typeface?,
+    showArtwork: Boolean = true
 ): Int {
 
-    val margin = 0//(10 * scale).toInt()
+    val margin = (4 * scale).toInt()
 
     val titlePaint = Paint().apply {
         color = Color.BLACK
         textSize = 22f * scale
         isAntiAlias = true
+        isFakeBoldText = true
     }
 
     val typePaint = TextPaint().apply {
         color = Color.BLACK
         textSize = 22f * scale
         isAntiAlias = true
+        isFakeBoldText = true
     }
 
     val rulesPaint = TextPaint().apply {
         color = Color.BLACK
         textSize = 18f * scale
         isAntiAlias = true
+        isFakeBoldText = true
     }
 
     val manaPaint = Paint().apply {
@@ -296,7 +305,6 @@ private fun drawFace(
     // Artwork
     // -------------------
 
-
     val artHeight = (300 * scale).toInt()
 
     val artRect = Rect(
@@ -306,10 +314,10 @@ private fun drawFace(
         currentY + artHeight
     )
 
-    if (artBitmap != null) {
+    if (showArtwork && artBitmap != null) {
 
-        val dithArt = applyDitheringToArtwork(artBitmap)
-
+        val bitmapStyle = AppSettings.getBitmapStyle(context)
+        val dithArt = applyBitmapStyleToArtwork(artBitmap, bitmapStyle)
 
         canvas.drawBitmap(
             dithArt,
@@ -347,9 +355,7 @@ private fun drawFace(
         )
     }
 
-    currentY +=
-        artHeight +
-                (10 * scale).toInt()
+    currentY += artHeight + (10 * scale).toInt()
 
     // -------------------
     // Type Line
@@ -622,46 +628,115 @@ fun adjustContrast(source: Bitmap, value: Float): Bitmap {
     return result
 }
 
-// 2. Algoritmo di Atkinson (Qualità superiore per stampe termiche)
-fun applyDitheringToArtwork(source: Bitmap): Bitmap {
+private fun ensureSoftwareBitmap(source: Bitmap): Bitmap {
+    if (source.config == Bitmap.Config.HARDWARE || !source.isMutable) {
+        val softwareBitmap = Bitmap.createBitmap(source.width, source.height, Bitmap.Config.ARGB_8888)
+        val canvas = Canvas(softwareBitmap)
+        canvas.drawBitmap(source, 0f, 0f, null)
+        return softwareBitmap
+    }
+    return source
+}
+
+// Algoritmi di dithering/rendering bitmap per la stampa termica
+fun applyBitmapStyleToArtwork(source: Bitmap, style: String = AppSettings.STYLE_ATKINSON): Bitmap {
     try {
-        // 1. Resize obbligatorio per evitare crash di memoria
-        val scaled = Bitmap.createScaledBitmap(source, 400, 400, true)
+        val softwareSource = ensureSoftwareBitmap(source)
+        val scaled = Bitmap.createScaledBitmap(softwareSource, 400, 400, true)
         val workingBitmap = scaled.copy(Bitmap.Config.ARGB_8888, true)
 
         val width = workingBitmap.width
         val height = workingBitmap.height
         val pixels = IntArray(width * height)
         workingBitmap.getPixels(pixels, 0, width, 0, 0, width, height)
-        val errorBuffer = FloatArray(pixels.size)
 
-        for (i in pixels.indices) {
-            val color = pixels[i]
-            val gray = (0.299 * ((color shr 16) and 0xFF) + 0.587 * ((color shr 8) and 0xFF) + 0.114 * (color and 0xFF)).toInt()
+        when (style) {
+            AppSettings.STYLE_FLOYD_STEINBERG -> {
+                val errorBuffer = FloatArray(pixels.size)
+                for (i in pixels.indices) {
+                    val color = pixels[i]
+                    val alpha = (color shr 24) and 0xFF
+                    val gray = if (alpha < 128) 255 else (0.299 * ((color shr 16) and 0xFF) + 0.587 * ((color shr 8) and 0xFF) + 0.114 * (color and 0xFF)).toInt()
 
-            val oldPixel = gray + errorBuffer[i]
-            val newPixel = if (oldPixel > 128) 255 else 0
-            pixels[i] = if (newPixel == 255) android.graphics.Color.WHITE else android.graphics.Color.BLACK
+                    val oldPixel = (gray + errorBuffer[i]).coerceIn(0f, 255f)
+                    val newPixel = if (oldPixel > 128) 255 else 0
+                    pixels[i] = if (newPixel == 255) Color.WHITE else Color.BLACK
 
-            val quantError = (oldPixel - newPixel) * 0.125f
+                    val quantError = oldPixel - newPixel
+                    val x = i % width
+                    val y = i / width
 
-            // Distribuzione Atkinson sicura
-            val x = i % width
-            val y = i / width
+                    if (x + 1 < width) errorBuffer[i + 1] += quantError * (7f / 16f)
+                    if (y + 1 < height) {
+                        if (x > 0) errorBuffer[i + width - 1] += quantError * (3f / 16f)
+                        errorBuffer[i + width] += quantError * (5f / 16f)
+                        if (x + 1 < width) errorBuffer[i + width + 1] += quantError * (1f / 16f)
+                    }
+                }
+            }
 
-            if (x + 1 < width) errorBuffer[i + 1] += quantError
-            if (x + 2 < width) errorBuffer[i + 2] += quantError
-            if (y + 1 < height) {
-                if (x > 0) errorBuffer[i + width - 1] += quantError
-                errorBuffer[i + width] += quantError
-                if (x + 1 < width) errorBuffer[i + width + 1] += quantError
-                if (y + 2 < height) errorBuffer[i + 2 * width] += quantError
+            AppSettings.STYLE_THRESHOLD -> {
+                for (i in pixels.indices) {
+                    val color = pixels[i]
+                    val alpha = (color shr 24) and 0xFF
+                    val gray = if (alpha < 128) 255 else (0.299 * ((color shr 16) and 0xFF) + 0.587 * ((color shr 8) and 0xFF) + 0.114 * (color and 0xFF)).toInt()
+                    pixels[i] = if (gray > 128) Color.WHITE else Color.BLACK
+                }
+            }
+
+            AppSettings.STYLE_HALFTONE -> {
+                val bayer4x4 = arrayOf(
+                    intArrayOf( 0,  8,  2, 10),
+                    intArrayOf(12,  4, 14,  6),
+                    intArrayOf( 3, 11,  1,  9),
+                    intArrayOf(15,  7, 13,  5)
+                )
+                for (i in pixels.indices) {
+                    val x = i % width
+                    val y = i / width
+                    val color = pixels[i]
+                    val alpha = (color shr 24) and 0xFF
+                    val gray = if (alpha < 128) 255 else (0.299 * ((color shr 16) and 0xFF) + 0.587 * ((color shr 8) and 0xFF) + 0.114 * (color and 0xFF)).toInt()
+                    val threshold = ((bayer4x4[y % 4][x % 4] + 1) * 16) - 1
+                    pixels[i] = if (gray > threshold) Color.WHITE else Color.BLACK
+                }
+            }
+
+            else -> { // STYLE_ATKINSON
+                val errorBuffer = FloatArray(pixels.size)
+                for (i in pixels.indices) {
+                    val color = pixels[i]
+                    val alpha = (color shr 24) and 0xFF
+                    val gray = if (alpha < 128) 255 else (0.299 * ((color shr 16) and 0xFF) + 0.587 * ((color shr 8) and 0xFF) + 0.114 * (color and 0xFF)).toInt()
+
+                    val oldPixel = (gray + errorBuffer[i]).coerceIn(0f, 255f)
+                    val newPixel = if (oldPixel > 128) 255 else 0
+                    pixels[i] = if (newPixel == 255) Color.WHITE else Color.BLACK
+
+                    val quantError = (oldPixel - newPixel) * 0.125f
+                    val x = i % width
+                    val y = i / width
+
+                    if (x + 1 < width) errorBuffer[i + 1] += quantError
+                    if (x + 2 < width) errorBuffer[i + 2] += quantError
+                    if (y + 1 < height) {
+                        if (x > 0) errorBuffer[i + width - 1] += quantError
+                        errorBuffer[i + width] += quantError
+                        if (x + 1 < width) errorBuffer[i + width + 1] += quantError
+                        if (y + 2 < height) errorBuffer[i + 2 * width] += quantError
+                    }
+                }
             }
         }
+
         workingBitmap.setPixels(pixels, 0, width, 0, 0, width, height)
         return workingBitmap
     } catch (e: Exception) {
-        Log.e("DITHER_CRASH", "Errore dithering: ${e.message}")
-        return source // In caso di errore, restituisci l'originale invece di crashare
+        Log.e("DITHER_CRASH", "Errore rendering bitmap: ${e.message}")
+        return ensureSoftwareBitmap(source)
     }
+}
+
+fun applyDitheringToArtwork(source: Bitmap): Bitmap {
+    return applyBitmapStyleToArtwork(source, AppSettings.STYLE_ATKINSON)
 }

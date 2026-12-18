@@ -1,13 +1,10 @@
 package com.example.mtgcheck
 
-import android.graphics.Bitmap
-import android.graphics.drawable.BitmapDrawable
 import android.os.Bundle
 import android.widget.Button
 import android.widget.ImageView
 import android.widget.TextView
 import androidx.activity.enableEdgeToEdge
-import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
@@ -62,26 +59,18 @@ class discord : AppCompatActivity() {
                         secondTopText,
                         secondBotText,
                         firstImage,
-                        secondImage
-                    )
-
-                    CardUiHelper.setupPrintButton(
-                        this@discord,
-                        card,
-                        printButton,
-                        firstImage,
                         secondImage,
                         preview
                     )
 
-                    printButton.setOnClickListener @androidx.annotation.RequiresPermission(android.Manifest.permission.BLUETOOTH_CONNECT) {
-                        printCard(
-                            this@discord,
-                            card,
-                            firstImage,
-                            secondImage
-                        )
-                    }
+                    CardUiHelper.setupPrintButton(
+                        activity = this@discord,
+                        card = card,
+                        printButton = printButton,
+                        previewImage = preview,
+                        firstImage = firstImage,
+                        secondImage = secondImage
+                    )
 
                 } catch (e: Exception) {
                     printButton.isEnabled=false
@@ -96,65 +85,4 @@ class discord : AppCompatActivity() {
             }
         }
     }
-
-
-    private fun showPrintDialog( card: CardResponse,
-                                 firstImage: ImageView,
-                                 secondImage: ImageView) {
-
-        AlertDialog.Builder(this)
-            .setTitle(card.name)
-            .setMessage("Vuoi stampare questa carta?")
-            .setPositiveButton("Sì") { _, _ ->
-
-                val artworkMap =
-                    mutableMapOf<String, Bitmap>()
-
-                val firstBitmap =
-                    (firstImage.drawable as? BitmapDrawable)
-                        ?.bitmap
-
-                val secondBitmap =
-                    (secondImage.drawable as? BitmapDrawable)
-                        ?.bitmap
-
-                if (!card.card_faces.isNullOrEmpty()) {
-
-                    card.card_faces.getOrNull(0)?.let { face ->
-                        firstBitmap?.let {
-                            artworkMap[face.name] = it
-                        }
-                    }
-
-                    card.card_faces.getOrNull(1)?.let { face ->
-                        secondBitmap?.let {
-                            artworkMap[face.name] = it
-                        }
-                    }
-
-                } else {
-
-                    firstBitmap?.let {
-                        artworkMap[card.name] = it
-                    }
-                }
-
-                val bitmap =
-                    CardRenderer.createCardBitmap(
-                        context = this,
-                        card = card,
-                        showArtwork = true,
-                        artworkMap = artworkMap
-                    )
-
-                findViewById<ImageView>(
-                    R.id.previewImage
-                ).setImageBitmap(bitmap)
-
-            }
-            .setNegativeButton("No", null)
-            .show()
-    }
-
-
-    }
+}

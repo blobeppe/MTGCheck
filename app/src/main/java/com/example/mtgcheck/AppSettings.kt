@@ -8,6 +8,12 @@ object AppSettings {
 
     private const val KEY_PRINT_ARTWORK = "print_artwork"
     private const val KEY_GRAYSCALE = "grayscale"
+    private const val KEY_BITMAP_STYLE = "bitmap_style"
+
+    const val STYLE_ATKINSON = "ATKINSON"
+    const val STYLE_FLOYD_STEINBERG = "FLOYD_STEINBERG"
+    const val STYLE_THRESHOLD = "THRESHOLD"
+    const val STYLE_HALFTONE = "HALFTONE"
 
     fun isPrintArtworkEnabled(context: Context): Boolean {
         return context
@@ -40,6 +46,20 @@ object AppSettings {
             .getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
             .edit()
             .putBoolean(KEY_GRAYSCALE, enabled)
+            .apply()
+    }
+
+    fun getBitmapStyle(context: Context): String {
+        return context
+            .getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+            .getString(KEY_BITMAP_STYLE, STYLE_ATKINSON) ?: STYLE_ATKINSON
+    }
+
+    fun setBitmapStyle(context: Context, style: String) {
+        context
+            .getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+            .edit()
+            .putString(KEY_BITMAP_STYLE, style)
             .apply()
     }
 }

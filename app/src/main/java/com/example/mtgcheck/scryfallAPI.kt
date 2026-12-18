@@ -23,7 +23,8 @@ interface ScryfallApi {
 
     @GET("cards/search")
     suspend fun searchCards(
-        @Query("q") query: String
+        @Query("q") query: String,
+        @Query("order") order: String = "name"
     ): SearchResponse
 
 }

@@ -1,46 +1,96 @@
 package com.example.mtgcheck
 
+import android.content.res.ColorStateList
+import android.graphics.Color
 import android.os.Bundle
-import androidx.activity.enableEdgeToEdge
-import androidx.appcompat.app.AppCompatActivity
-import androidx.core.view.ViewCompat
-import androidx.core.view.WindowInsetsCompat
-import android.content.Context
+import android.view.View
+import android.widget.AdapterView
+import android.widget.ArrayAdapter
+import android.widget.Spinner
 import android.widget.Switch
+import androidx.appcompat.app.AppCompatActivity
 
 class Settings : AppCompatActivity() {
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_settings)
 
-        val switchArtwork =
-            findViewById<Switch>(R.id.switchArtwork)
+        val switchArtwork = findViewById<Switch>(R.id.switchArtwork)
+        val switchGrayscale = findViewById<Switch>(R.id.switchGrayscale)
+        val spinnerStyle = findViewById<Spinner>(R.id.spinnerBitmapStyle)
 
-        val switchGrayscale =
-            findViewById<Switch>(R.id.switchGrayscale)
+        // Applicazione colori distinti per i pulsanti quando sono attivi
+        val artworkThumbColors = ColorStateList(
+            arrayOf(intArrayOf(android.R.attr.state_checked), intArrayOf()),
+            intArrayOf(Color.parseColor("#2E7D32"), Color.parseColor("#757575"))
+        )
+        val artworkTrackColors = ColorStateList(
+            arrayOf(intArrayOf(android.R.attr.state_checked), intArrayOf()),
+            intArrayOf(Color.parseColor("#81C784"), Color.parseColor("#BDBDBD"))
+        )
+        switchArtwork.thumbTintList = artworkThumbColors
+        switchArtwork.trackTintList = artworkTrackColors
 
-        switchArtwork.isChecked =
-            AppSettings.isPrintArtworkEnabled(this)
+        val grayscaleThumbColors = ColorStateList(
+            arrayOf(intArrayOf(android.R.attr.state_checked), intArrayOf()),
+            intArrayOf(Color.parseColor("#1565C0"), Color.parseColor("#757575"))
+        )
+        val grayscaleTrackColors = ColorStateList(
+            arrayOf(intArrayOf(android.R.attr.state_checked), intArrayOf()),
+            intArrayOf(Color.parseColor("#64B5F6"), Color.parseColor("#BDBDBD"))
+        )
+        switchGrayscale.thumbTintList = grayscaleThumbColors
+        switchGrayscale.trackTintList = grayscaleTrackColors
 
-        switchGrayscale.isChecked =
-            AppSettings.isGrayscaleEnabled(this)
+        switchArtwork.isChecked = AppSettings.isPrintArtworkEnabled(this)
+        switchGrayscale.isChecked = AppSettings.isGrayscaleEnabled(this)
 
         switchArtwork.setOnCheckedChangeListener { _, checked ->
-            AppSettings.setPrintArtworkEnabled(
-                this,
-                checked
-            )
+            AppSettings.setPrintArtworkEnabled(this, checked)
         }
 
         switchGrayscale.setOnCheckedChangeListener { _, checked ->
-            AppSettings.setGrayscaleEnabled(
-                this,
-                checked
-            )
+            AppSettings.setGrayscaleEnabled(this, checked)
         }
 
+        val stylesDisplay = arrayOf(
+            "Atkinson Dithering (Consigliato)",
+            "Floyd-Steinberg Dithering",
+            "Soglia Bianco/Nero (High Contrast)",
+            "Halftone (Bayer Dithering)"
+        )
 
+        val stylesKeys = arrayOf(
+            AppSettings.STYLE_ATKINSON,
+            AppSettings.STYLE_FLOYD_STEINBERG,
+            AppSettings.STYLE_THRESHOLD,
+            AppSettings.STYLE_HALFTONE
+        )
+
+        val adapter = ArrayAdapter(
+            this,
+            android.R.layout.simple_spinner_dropdown_item,
+            stylesDisplay
+        )
+        spinnerStyle.adapter = adapter
+
+        val currentStyle = AppSettings.getBitmapStyle(this)
+        val initialIndex = stylesKeys.indexOf(currentStyle).coerceAtLeast(0)
+        spinnerStyle.setSelection(initialIndex)
+
+        spinnerStyle.onItemSelectedListener = object : AdapterView.OnItemSelectedListener {
+            override fun onItemSelected(
+                parent: AdapterView<*>?,
+                view: View?,
+                position: Int,
+                id: Long
+            ) {
+                val selectedKey = stylesKeys.getOrElse(position) { AppSettings.STYLE_ATKINSON }
+                AppSettings.setBitmapStyle(this@Settings, selectedKey)
+            }
+
+            override fun onNothingSelected(parent: AdapterView<*>?) {}
+        }
     }
 }
-
-

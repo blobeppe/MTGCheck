@@ -1,41 +1,53 @@
 <?xml version="1.0" encoding="utf-8"?>
-<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
-    xmlns:app="http://schemas.android.com/apk/res-auto"
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools"
     android:id="@+id/main"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:padding="16dp"
     tools:context=".Settings">
 
-    <LinearLayout
+    <TextView
         android:layout_width="match_parent"
-        android:layout_height="match_parent"
-        android:orientation="vertical">
+        android:layout_height="wrap_content"
+        android:paddingTop="10dp"
+        android:paddingBottom="16dp"
+        android:text="Opzioni Stampa"
+        android:textAlignment="center"
+        android:textSize="24sp"
+        android:textStyle="bold" />
 
-        <TextView
-            android:paddingTop="10dp"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:text="Opzioni"
-            android:textSize="25dp"
-            android:textAlignment="center"
-            />
+    <Switch
+        android:id="@+id/switchArtwork"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:paddingVertical="12dp"
+        android:text="Stampa artwork"
+        android:textSize="18sp" />
 
-        <Switch
-            android:id="@+id/switchArtwork"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:text="Stampa artwork"
-            android:textSize="20dp"/>
+    <Switch
+        android:id="@+id/switchGrayscale"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:paddingVertical="12dp"
+        android:text="Scala di grigi"
+        android:textSize="18sp" />
 
-        <Switch
-            android:id="@+id/switchGrayscale"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:text="Scala di grigi"
-            android:textSize="20dp"/>
-    </LinearLayout>
+    <TextView
+        android:id="@+id/labelBitmapStyle"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:paddingTop="16dp"
+        android:paddingBottom="8dp"
+        android:text="Stile Dithering / Bitmap:"
+        android:textSize="18sp"
+        android:textStyle="bold" />
 
+    <Spinner
+        android:id="@+id/spinnerBitmapStyle"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:minHeight="48dp" />
 
-
-</androidx.constraintlayout.widget.ConstraintLayout>
+</LinearLayout>

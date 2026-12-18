@@ -114,6 +114,8 @@ object PrintManager {
                     builder.append("</img>\n")
                 }
 
+                builder.append("\n\n\n")
+
                 printer.printFormattedText(
                     builder.toString()
                 )
