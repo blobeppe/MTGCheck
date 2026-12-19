@@ -57,15 +57,23 @@ class Settings : AppCompatActivity() {
         val stylesDisplay = arrayOf(
             "Atkinson Dithering (Consigliato)",
             "Floyd-Steinberg Dithering",
-            "Soglia Bianco/Nero (High Contrast)",
-            "Halftone (Bayer Dithering)"
+            "Stucki Dithering (Alta Definizione)",
+            "Jarvis-Judice-Ninke Dithering",
+            "Burkes Dithering (Veloce)",
+            "Sierra Dithering (Equilibrato)",
+            "Halftone (Bayer Retino)",
+            "Soglia Bianco/Nero (High Contrast)"
         )
 
         val stylesKeys = arrayOf(
             AppSettings.STYLE_ATKINSON,
             AppSettings.STYLE_FLOYD_STEINBERG,
-            AppSettings.STYLE_THRESHOLD,
-            AppSettings.STYLE_HALFTONE
+            AppSettings.STYLE_STUCKI,
+            AppSettings.STYLE_JARVIS,
+            AppSettings.STYLE_BURKES,
+            AppSettings.STYLE_SIERRA,
+            AppSettings.STYLE_HALFTONE,
+            AppSettings.STYLE_THRESHOLD
         )
 
         val adapter = ArrayAdapter(

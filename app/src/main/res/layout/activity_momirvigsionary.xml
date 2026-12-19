@@ -3,15 +3,15 @@
     xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@drawable/momir_bg_1"
-    >
+    android:background="@drawable/momir_bg_1">
 
     <LinearLayout
         android:id="@+id/main"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:orientation="vertical"
-        android:padding="16dp"
+        android:paddingHorizontal="20dp"
+        android:paddingVertical="16dp"
         android:gravity="center_horizontal">
 
         <TextView
@@ -21,33 +21,32 @@
             android:text="Momir Vision"
             android:textSize="25dp"
             android:textAlignment="center"
-            android:textColor="@color/black"
-            />
+            android:textColor="@color/black" />
+
         <NumberPicker
             android:id="@+id/costSelector"
             android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-
-            />
-
+            android:layout_height="wrap_content" />
 
         <Button
             android:id="@+id/mimir"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="Momirizza"/>
+            android:layout_marginBottom="8dp"
+            android:text="Momirizza" />
 
         <TextView
             android:id="@+id/topText"
             android:layout_width="match_parent"
-
             android:layout_height="wrap_content"
-            android:textSize="16sp"/>
+            android:visibility="gone"
+            android:textSize="16sp" />
 
         <ImageView
             android:id="@+id/firstImage"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
+            android:visibility="gone"
             android:layout_gravity="center"
             android:adjustViewBounds="true" />
 
@@ -55,56 +54,61 @@
             android:id="@+id/bottomText"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:textSize="16sp"/>
-
+            android:visibility="gone"
+            android:textSize="16sp" />
 
         <TextView
             android:id="@+id/secondTopText"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:textSize="16sp"
-            />
+            android:visibility="gone"
+            android:textSize="16sp" />
+
         <ImageView
             android:id="@+id/secondImage"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
+            android:visibility="gone"
             android:layout_gravity="center"
             android:adjustViewBounds="true" />
+
         <TextView
             android:id="@+id/secondBotText"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:textSize="16sp"
-            />
-
+            android:visibility="gone"
+            android:textSize="16sp" />
 
         <ImageView
             android:id="@+id/previewImage"
             android:layout_width="match_parent"
-            android:layout_height="wrap_content"/>
+            android:layout_height="wrap_content"
+            android:layout_marginTop="4dp"
+            android:layout_marginBottom="4dp"
+            android:adjustViewBounds="true"
+            android:scaleType="fitCenter" />
+
         <Button
             android:id="@+id/print"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="STAMPA"/>
+            android:text="STAMPA" />
+
         <TextView
             android:paddingTop="10dp"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:text="Your starting life is increased by 4"
             android:textSize="20dp"
-            android:textColor="@color/white"
-            />
+            android:textColor="@color/white" />
+
         <TextView
             android:paddingTop="6dp"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:text="{X},Discard a card: Create a token that’s a copy of a creature card with mana value X chosen at random. Activate only as a sorcery and only once each turn."
             android:textSize="20dp"
-
-            android:textColor="@color/white"
-            />
+            android:textColor="@color/white" />
 
     </LinearLayout>
-
 </ScrollView>

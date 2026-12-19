@@ -1,3 +1,4 @@
 <resources>
     <string name="app_name">MTGCheck</string>
+    <string name="question_mark">\?</string>
 </resources>

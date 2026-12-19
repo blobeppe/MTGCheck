@@ -7,8 +7,11 @@ import android.os.Bundle
 import android.widget.Button
 import android.widget.EditText
 import android.widget.ImageView
+import android.widget.TextView
+import android.widget.Toast
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
@@ -17,99 +20,95 @@ import com.example.mtgcheck.PrintManager.printBitmap
 class CustomCard : AppCompatActivity() {
 
     private var selectedArtwork: Bitmap? = null
+    private var generatedCardBitmap: Bitmap? = null
 
     private val pickImage =
         registerForActivityResult(
             ActivityResultContracts.GetContent()
         ) { uri: Uri? ->
-
             uri?.let {
-
-                contentResolver
-                    .openInputStream(it)
-                    ?.use { stream ->
-
-                        selectedArtwork =
-                            BitmapFactory.decodeStream(stream)
-                    }
+                contentResolver.openInputStream(it)?.use { stream ->
+                    selectedArtwork = BitmapFactory.decodeStream(stream)
+                    Toast.makeText(this, "Artwork selezionata!", Toast.LENGTH_SHORT).show()
+                }
             }
         }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-
         enableEdgeToEdge()
-
         setContentView(R.layout.activity_custom_card)
 
         ViewCompat.setOnApplyWindowInsetsListener(
             findViewById(R.id.main)
         ) { v, insets ->
-
-            val systemBars =
-                insets.getInsets(
-                    WindowInsetsCompat.Type.systemBars()
-                )
-
-            v.setPadding(
-                systemBars.left,
-                systemBars.top,
-                systemBars.right,
-                systemBars.bottom
-            )
-
+            val systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
+            v.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom)
             insets
         }
 
-        val nameInput =
-            findViewById<EditText>(R.id.nameInput)
+        val nameInput = findViewById<EditText>(R.id.nameInput)
+        val manaInput = findViewById<EditText>(R.id.manaInput)
+        val typeInput = findViewById<EditText>(R.id.typeInput)
+        val rulesInput = findViewById<EditText>(R.id.rulesInput)
+        val powerInput = findViewById<EditText>(R.id.powerInput)
+        val toughnessInput = findViewById<EditText>(R.id.toughnessInput)
 
-        val manaInput =
-            findViewById<EditText>(R.id.manaInput)
-
-        val typeInput =
-            findViewById<EditText>(R.id.typeInput)
-
-        val rulesInput =
-            findViewById<EditText>(R.id.rulesInput)
-
-        val powerInput =
-            findViewById<EditText>(R.id.powerInput)
-
-        val toughnessInput =
-            findViewById<EditText>(R.id.toughnessInput)
-
-        val selectImageButton =
-            findViewById<Button>(R.id.selectImageButton)
-
-        val generateButton =
-            findViewById<Button>(R.id.generateButton)
-
-        val preview =
-            findViewById<ImageView>(R.id.previewImage)
-        val removeImageButton =
-            findViewById<Button>(R.id.removeImageButton)
-
-
+        val selectImageButton = findViewById<Button>(R.id.selectImageButton)
+        val removeImageButton = findViewById<Button>(R.id.removeImageButton)
+        val generateButton = findViewById<Button>(R.id.generateButton)
+        val printButton = findViewById<Button>(R.id.printButton)
+        val helpButton = findViewById<TextView>(R.id.helpButton)
+        val previewImage = findViewById<ImageView>(R.id.previewImage)
 
         selectImageButton.setOnClickListener {
-
             pickImage.launch("image/*")
         }
 
         removeImageButton.setOnClickListener {
-
             selectedArtwork = null
-
-
+            Toast.makeText(this, "Artwork rimossa", Toast.LENGTH_SHORT).show()
         }
 
-        generateButton.setOnClickListener @androidx.annotation.RequiresPermission(android.Manifest.permission.BLUETOOTH_CONNECT) {
+        // Tasto ? per la guida alla formattazione dei simboli
+        helpButton.setOnClickListener {
+            AlertDialog.Builder(this)
+                .setTitle("Guida Simboli Carta")
+                .setMessage(
+                    """
+                    Per far apparire i simboli nel costo di mana o nel testo dell'oracolo, usa le parentesi graffe { }:
 
+                    Simboli Mana:
+                    • {W} = Bianco ☀️
+                    • {U} = Blu 💧
+                    • {B} = Nero 💀
+                    • {R} = Rosso 🔥
+                    • {G} = Verde 🌲
+                    • {C} = Incolore 💎
+                    • {0} .. {20} = Mana Generico (es. {1}, {2}, {3})
+                    • {X}, {Y}, {Z} = Mana Variabile
+
+                    Simboli Azione & Speciali:
+                    • {T} = Simbolo TAP (Tappata) ↩
+                    • {Q} = Simbolo UNTAP (Stappata) ↪
+                    • {P} = Simbolo Zampa (Paw) 🐾
+                    • {∞} = Simbolo Infinito ∞
+
+                    Mana Firexiano e Ibrido:
+                    • {W/P}, {U/P}, {B/P}, {R/P}, {G/P} = Firexiano
+                    • {W/U}, {B/R}, {G/W}... = Mana Ibrido
+                    """.trimIndent()
+                )
+                .setPositiveButton("Capito", null)
+                .show()
+        }
+
+        // Generazione dell'anteprima della carta custom
+        generateButton.setOnClickListener {
             val custom = CustomCardFace(
-                name = nameInput.text.toString(),
+                name = nameInput.text.toString().ifBlank { "Carta Custom" },
                 manaCost = manaInput.text.toString(),
-                typeLine = typeInput.text.toString(),
+                typeLine = typeInput.text.toString().ifBlank { "Creature" },
                 oracleText = rulesInput.text.toString(),
                 power = powerInput.text.toString(),
                 toughness = toughnessInput.text.toString(),
@@ -131,26 +130,32 @@ class CustomCard : AppCompatActivity() {
                 keywords = null
             )
 
-            val artworkMap =
-                mutableMapOf<String, Bitmap>()
-
+            val artworkMap = mutableMapOf<String, Bitmap>()
             selectedArtwork?.let {
-
                 artworkMap[card.name] = it
             }
 
-            val bitmap =
-                CardRenderer.createCardBitmap(
-                    context = this,
-                    card = card,
-                    showArtwork = true,
-                    artworkMap = artworkMap
-                )
+            val bitmap = CardRenderer.createCardBitmap(
+                context = this,
+                card = card,
+                showArtwork = AppSettings.isPrintArtworkEnabled(this),
+                artworkMap = artworkMap
+            )
 
-             printBitmap(this@CustomCard, bitmap)
+            generatedCardBitmap = bitmap
+            previewImage.visibility = android.view.View.VISIBLE
+            previewImage.setImageBitmap(bitmap)
+            printButton.isEnabled = true
+        }
 
-
-
+        // Stampa della carta generata
+        printButton.setOnClickListener @androidx.annotation.RequiresPermission(android.Manifest.permission.BLUETOOTH_CONNECT) {
+            val bitmap = generatedCardBitmap
+            if (bitmap != null) {
+                printBitmap(this@CustomCard, bitmap)
+            } else {
+                Toast.makeText(this, "Genera prima l'anteprima della carta!", Toast.LENGTH_SHORT).show()
+            }
         }
     }
 }

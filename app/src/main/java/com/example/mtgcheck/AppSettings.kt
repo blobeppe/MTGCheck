@@ -12,8 +12,12 @@ object AppSettings {
 
     const val STYLE_ATKINSON = "ATKINSON"
     const val STYLE_FLOYD_STEINBERG = "FLOYD_STEINBERG"
-    const val STYLE_THRESHOLD = "THRESHOLD"
+    const val STYLE_STUCKI = "STUCKI"
+    const val STYLE_JARVIS = "JARVIS"
+    const val STYLE_BURKES = "BURKES"
+    const val STYLE_SIERRA = "SIERRA"
     const val STYLE_HALFTONE = "HALFTONE"
+    const val STYLE_THRESHOLD = "THRESHOLD"
 
     fun isPrintArtworkEnabled(context: Context): Boolean {
         return context

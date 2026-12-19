@@ -10,33 +10,30 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:orientation="vertical"
-        android:padding="16dp"
-        android:gravity="bottom|center">
-
-
-
-
+        android:paddingHorizontal="20dp"
+        android:paddingVertical="16dp"
+        android:gravity="center_horizontal">
 
         <Button
             android:id="@+id/discord"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
+            android:layout_marginBottom="8dp"
             android:text="CHAOS CHAOS CHAOS CHAOS CHAOS"
-            android:textSize="30dp"/>
+            android:textSize="20sp" />
 
         <TextView
             android:id="@+id/topText"
             android:layout_width="match_parent"
-
             android:layout_height="wrap_content"
-            android:textSize="16sp"
-
-            />
+            android:visibility="gone"
+            android:textSize="16sp" />
 
         <ImageView
             android:id="@+id/firstImage"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
+            android:visibility="gone"
             android:layout_gravity="center"
             android:adjustViewBounds="true" />
 
@@ -44,39 +41,45 @@
             android:id="@+id/bottomText"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:textSize="16sp"/>
-
+            android:visibility="gone"
+            android:textSize="16sp" />
 
         <TextView
             android:id="@+id/secondTopText"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:textSize="16sp"
-            />
+            android:visibility="gone"
+            android:textSize="16sp" />
+
         <ImageView
             android:id="@+id/secondImage"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
+            android:visibility="gone"
             android:layout_gravity="center"
             android:adjustViewBounds="true" />
+
         <TextView
             android:id="@+id/secondBotText"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:textSize="16sp"
-            />
+            android:visibility="gone"
+            android:textSize="16sp" />
 
         <ImageView
             android:id="@+id/previewImage"
             android:layout_width="match_parent"
-            android:layout_height="wrap_content"/>
+            android:layout_height="wrap_content"
+            android:layout_marginTop="4dp"
+            android:layout_marginBottom="4dp"
+            android:adjustViewBounds="true"
+            android:scaleType="fitCenter" />
+
         <Button
             android:id="@+id/print"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="STAMPA"/>
-
+            android:text="STAMPA" />
 
     </LinearLayout>
-
 </ScrollView>

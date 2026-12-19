@@ -138,12 +138,14 @@ private fun calculateFaceHeight(
     // stessa identica altezza usata in drawFace
     val artHeight = (300 * scale).toInt()
 
+    val typeText = formatTypeLine(face.type_line)
+
     val typeLayout =
         StaticLayout.Builder
             .obtain(
-                face.type_line ?: "",
+                typeText,
                 0,
-                (face.type_line ?: "").length,
+                typeText.length,
                 typePaint,
                 width - margin * 2
             )
@@ -360,8 +362,7 @@ private fun drawFace(
     // Type Line
     // -------------------
 
-    val typeText =
-        face.type_line ?: ""
+    val typeText = formatTypeLine(face.type_line)
 
     val typeLayout =
         StaticLayout.Builder
@@ -483,6 +484,49 @@ private fun getPrintableFaces(
 }
 
 
+fun formatTypeLine(typeLine: String?): String {
+    if (typeLine.isNullOrBlank()) return ""
+    val text = typeLine.trim()
+
+    if (text.contains("—")) {
+        val parts = text.split("—")
+        val main = parts[0].trim()
+        val sub = parts.getOrNull(1)?.trim() ?: ""
+        return if (sub.isNotBlank()) "$main — $sub" else main
+    }
+
+    if (text.contains("-")) {
+        val parts = text.split("-")
+        val main = parts[0].trim()
+        val sub = parts.getOrNull(1)?.trim() ?: ""
+        return if (sub.isNotBlank()) "$main — $sub" else main
+    }
+
+    val primaryTypes = setOf(
+        "CREATURE", "ARTIFACT", "ENCHANTMENT", "PLANESWALKER", "LAND",
+        "INSTANT", "SORCERY", "BATTLE", "TRIBAL", "KINDRED"
+    )
+
+    val words = text.split(Regex("\\s+"))
+    var splitIndex = -1
+
+    for (i in words.indices) {
+        if (primaryTypes.contains(words[i].uppercase())) {
+            splitIndex = i
+        }
+    }
+
+    if (splitIndex >= 0 && splitIndex < words.lastIndex) {
+        val mainType = words.subList(0, splitIndex + 1).joinToString(" ")
+        val subType = words.subList(splitIndex + 1, words.size).joinToString(" ")
+        if (subType.isNotBlank()) {
+            return "$mainType — $subType"
+        }
+    }
+
+    return text
+}
+
 class CustomTypefaceSpan(
     private val typeface: Typeface
 ) : MetricAffectingSpan() {
@@ -511,7 +555,35 @@ fun convertManaSymbols(text: String): String {
         "G/P" to Pair(0xE604, 0xE618)
     )
 
+    val hybridSymbols = mapOf(
+        "W/U" to Pair(0xE600, 0xE601),
+        "U/W" to Pair(0xE601, 0xE600),
+        "W/B" to Pair(0xE600, 0xE602),
+        "B/W" to Pair(0xE602, 0xE600),
+        "U/B" to Pair(0xE601, 0xE602),
+        "B/U" to Pair(0xE602, 0xE601),
+        "U/R" to Pair(0xE601, 0xE603),
+        "R/U" to Pair(0xE603, 0xE601),
+        "B/R" to Pair(0xE602, 0xE603),
+        "R/B" to Pair(0xE603, 0xE602),
+        "B/G" to Pair(0xE602, 0xE604),
+        "G/B" to Pair(0xE604, 0xE602),
+        "R/G" to Pair(0xE603, 0xE604),
+        "G/R" to Pair(0xE604, 0xE603),
+        "R/W" to Pair(0xE603, 0xE600),
+        "W/R" to Pair(0xE600, 0xE603),
+        "G/W" to Pair(0xE604, 0xE600),
+        "W/G" to Pair(0xE600, 0xE604),
+        "G/U" to Pair(0xE604, 0xE601),
+        "U/G" to Pair(0xE601, 0xE604),
 
+        // 2-generic hybrid
+        "2/W" to Pair(0xE607, 0xE600),
+        "2/U" to Pair(0xE607, 0xE601),
+        "2/B" to Pair(0xE607, 0xE602),
+        "2/R" to Pair(0xE607, 0xE603),
+        "2/G" to Pair(0xE607, 0xE604)
+    )
 
     val symbols = mapOf(
         //normal mana
@@ -522,11 +594,7 @@ fun convertManaSymbols(text: String): String {
         "G" to 0xE604,
         "C" to 0xE904,
 
-
-
         "P" to 0xEA32, // Pawprint
-
-
 
         //generic mana
         "0" to 0xE605,
@@ -551,10 +619,6 @@ fun convertManaSymbols(text: String): String {
         "19" to 0xE62D,
         "20" to 0xE62E,
 
-
-
-
-
         "X" to 0xE615,
         "Y" to 0xE616,
         "Z" to 0xE617,
@@ -570,22 +634,21 @@ fun convertManaSymbols(text: String): String {
     val regex = Regex("\\{([^}]+)\\}")
 
     return regex.replace(text) { match ->
+        val symbolKey = match.groupValues[1].uppercase()
 
-        val symbol = match.groupValues[1]
-
-        val phyrexian = phyrexianSymbols[symbol]
+        val phyrexian = phyrexianSymbols[symbolKey]
+        val hybrid = hybridSymbols[symbolKey]
 
         if (phyrexian != null) {
-
             val mana = String(Character.toChars(phyrexian.first))
             val phyrexianIcon = String(Character.toChars(phyrexian.second))
-
             "($mana|$phyrexianIcon)"
-
+        } else if (hybrid != null) {
+            val mana1 = String(Character.toChars(hybrid.first))
+            val mana2 = String(Character.toChars(hybrid.second))
+            "($mana1/$mana2)"
         } else {
-
-            val code = symbols[symbol]
-
+            val code = symbols[symbolKey]
             if (code != null) {
                 String(Character.toChars(code))
             } else {
@@ -612,8 +675,8 @@ fun createManaSpannable(
     val spannable =
         SpannableString(convertedText)
 
-    // Intervallo Unicode dei simboli del font Mana
-    val regex = Regex("[\\uE600-\\uEAFF]")
+    // Intervallo Unicode dei simboli del font Mana piu / e |
+    val regex = Regex("[\\uE600-\\uEAFF/|]")
 
     regex.findAll(convertedText).forEach { match ->
 
