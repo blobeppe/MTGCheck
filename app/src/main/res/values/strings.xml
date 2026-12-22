@@ -1,4 +1,60 @@
 <resources>
     <string name="app_name">MTGCheck</string>
     <string name="question_mark">\?</string>
+
+    <!-- Settings -->
+    <string name="settings_title">Opzioni Stampa &amp; App</string>
+    <string name="settings_language">Lingua App / Language:</string>
+    <string name="settings_print_artwork">Stampa artwork</string>
+    <string name="settings_grayscale">Scala di grigi</string>
+    <string name="settings_dithering_style">Stile Dithering / Bitmap:</string>
+
+    <!-- Navigation &amp; Home -->
+    <string name="home_title">MTGCHECK</string>
+    <string name="nav_search">Cerca Carta</string>
+    <string name="nav_discord">Discord\'s Chaotic Card</string>
+    <string name="nav_momir">Momir Random Vision</string>
+    <string name="nav_tokens">Token go brr</string>
+    <string name="nav_custom">Custom Card / Token</string>
+    <string name="nav_history">Storico Carte</string>
+    <string name="nav_connect_printer">Connettere stampante</string>
+    <string name="nav_settings">Opzioni</string>
+
+    <!-- Actions &amp; Buttons -->
+    <string name="btn_search">Cerca Carta</string>
+    <string name="btn_search_token">Cerca token</string>
+    <string name="btn_momirize">Momirizza</string>
+    <string name="btn_chaos">CHAOS CHAOS CHAOS CHAOS CHAOS</string>
+    <string name="btn_print">STAMPA</string>
+    <string name="btn_print_full">STAMPA CARTA COMPLETA</string>
+    <string name="btn_print_artwork_only">STAMPA SOLO ARTWORK (FORMATO MAGIC)</string>
+    <string name="btn_delete">Elimina</string>
+    <string name="btn_edit">Modifica</string>
+    <string name="btn_clear_all">Elimina Tutto</string>
+
+    <!-- Custom Card -->
+    <string name="custom_title">Genera Carta Custom</string>
+    <string name="custom_name_hint">Nome carta</string>
+    <string name="custom_mana_hint">Costo Mana (es. {3}{G}{G})</string>
+    <string name="custom_type_hint">Tipo (es. Creature — Elf Warrior)</string>
+    <string name="custom_rules_hint">Testo regole (es. {T}: Aggiungi {G})</string>
+    <string name="custom_power_hint">Power</string>
+    <string name="custom_toughness_hint">Toughness</string>
+    <string name="custom_choose_art">Scegli artwork</string>
+    <string name="custom_remove_art">Rimuovi artwork</string>
+    <string name="custom_generate">Genera Anteprima Carta</string>
+
+    <!-- History -->
+    <string name="history_title">Storico Carte</string>
+    <string name="history_empty">Nessuna carta nello storico</string>
+
+    <!-- Search &amp; Sort &amp; Style -->
+    <string name="sort_label">Ordinamento: </string>
+    <string name="style_label">Stile Dithering: </string>
+    <string name="search_hint">cerca carta</string>
+    <string name="token_search_hint">cerca token</string>
+    <string name="tokens_title">Tokens</string>
+    <string name="momir_title">Momir Vision</string>
+    <string name="momir_life_text">Your starting life is increased by 4</string>
+    <string name="momir_rules_text">{X}, Discard a card: Create a token that\'s a copy of a creature card with mana value X chosen at random. Activate only as a sorcery and only once each turn.</string>
 </resources>

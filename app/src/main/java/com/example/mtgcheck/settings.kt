@@ -19,6 +19,47 @@ class Settings : AppCompatActivity() {
         val switchArtwork = findViewById<Switch>(R.id.switchArtwork)
         val switchGrayscale = findViewById<Switch>(R.id.switchGrayscale)
         val spinnerStyle = findViewById<Spinner>(R.id.spinnerBitmapStyle)
+        val spinnerLanguage = findViewById<Spinner>(R.id.spinnerLanguage)
+
+        // Configurazione Selettore Lingua
+        val langDisplay = arrayOf(
+            "Predefinito di sistema / System Default",
+            "Italiano (Italian)",
+            "English (Inglese)"
+        )
+
+        val langKeys = arrayOf(
+            AppSettings.LANG_SYSTEM,
+            AppSettings.LANG_ITALIAN,
+            AppSettings.LANG_ENGLISH
+        )
+
+        val langAdapter = ArrayAdapter(
+            this,
+            android.R.layout.simple_spinner_dropdown_item,
+            langDisplay
+        )
+        spinnerLanguage.adapter = langAdapter
+
+        val currentLang = AppSettings.getLanguage(this)
+        val initialLangIndex = langKeys.indexOf(currentLang).coerceAtLeast(0)
+        spinnerLanguage.setSelection(initialLangIndex)
+
+        spinnerLanguage.onItemSelectedListener = object : AdapterView.OnItemSelectedListener {
+            override fun onItemSelected(
+                parent: AdapterView<*>?,
+                view: View?,
+                position: Int,
+                id: Long
+            ) {
+                val selectedLang = langKeys.getOrElse(position) { AppSettings.LANG_SYSTEM }
+                if (selectedLang != AppSettings.getLanguage(this@Settings)) {
+                    AppSettings.setLanguage(this@Settings, selectedLang)
+                }
+            }
+
+            override fun onNothingSelected(parent: AdapterView<*>?) {}
+        }
 
         // Applicazione colori distinti per i pulsanti quando sono attivi
         val artworkThumbColors = ColorStateList(

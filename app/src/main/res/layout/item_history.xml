@@ -67,20 +67,20 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginEnd="6dp"
-            android:text="Modifica" />
+            android:text="@string/btn_edit" />
 
         <Button
             android:id="@+id/deleteSingleButton"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginEnd="6dp"
-            android:text="Elimina" />
+            android:text="@string/btn_delete" />
 
         <Button
             android:id="@+id/printHistoryButton"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="Stampa" />
+            android:text="@string/btn_print" />
     </LinearLayout>
 
 </LinearLayout>

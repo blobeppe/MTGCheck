@@ -299,8 +299,76 @@ object CardUiHelper {
                         }
                     }
                 }
+                .setNeutralButton("Salva / Condividi") { _, _ ->
+                    activity.lifecycleScope.launch {
+                        val showArtwork = AppSettings.isPrintArtworkEnabled(activity)
+                        val artworkMap = if (showArtwork) {
+                            createArtworkMap(activity, card, firstImage, secondImage)
+                        } else {
+                            mutableMapOf()
+                        }
+                        val bitmap = CardRenderer.createCardBitmap(
+                            context = activity,
+                            card = card,
+                            showArtwork = showArtwork,
+                            artworkMap = artworkMap
+                        )
+                        AlertDialog.Builder(activity)
+                            .setTitle(card.name)
+                            .setPositiveButton("Salva in Galleria") { _, _ ->
+                                saveBitmapToGallery(activity, bitmap, card.name)
+                            }
+                            .setNegativeButton("Condividi") { _, _ ->
+                                shareBitmap(activity, bitmap, card.name)
+                            }
+                            .show()
+                    }
+                }
                 .setNegativeButton("No", null)
                 .show()
+        }
+    }
+
+    fun saveBitmapToGallery(context: Context, bitmap: Bitmap, fileName: String): Boolean {
+        return try {
+            val contentValues = android.content.ContentValues().apply {
+                put(android.provider.MediaStore.Images.Media.DISPLAY_NAME, "${fileName}_${System.currentTimeMillis()}.png")
+                put(android.provider.MediaStore.Images.Media.MIME_TYPE, "image/png")
+                if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.Q) {
+                    put(android.provider.MediaStore.Images.Media.RELATIVE_PATH, "Pictures/MTGCheck")
+                }
+            }
+            val uri = context.contentResolver.insert(android.provider.MediaStore.Images.Media.EXTERNAL_CONTENT_URI, contentValues)
+            if (uri != null) {
+                context.contentResolver.openOutputStream(uri)?.use { stream ->
+                    bitmap.compress(Bitmap.CompressFormat.PNG, 100, stream)
+                }
+                Toast.makeText(context, "Immagine salvata in Galleria!", Toast.LENGTH_SHORT).show()
+                true
+            } else false
+        } catch (e: Exception) {
+            Toast.makeText(context, "Errore salvataggio: ${e.message}", Toast.LENGTH_SHORT).show()
+            false
+        }
+    }
+
+    fun shareBitmap(context: Context, bitmap: Bitmap, fileName: String) {
+        try {
+            val imagesFolder = java.io.File(context.cacheDir, "images")
+            imagesFolder.mkdirs()
+            val file = java.io.File(imagesFolder, "${fileName}_shared.png")
+            java.io.FileOutputStream(file).use { stream ->
+                bitmap.compress(Bitmap.CompressFormat.PNG, 100, stream)
+            }
+            val uri = androidx.core.content.FileProvider.getUriForFile(context, "${context.packageName}.fileprovider", file)
+            val intent = android.content.Intent(android.content.Intent.ACTION_SEND).apply {
+                type = "image/png"
+                putExtra(android.content.Intent.EXTRA_STREAM, uri)
+                addFlags(android.content.Intent.FLAG_GRANT_READ_URI_PERMISSION)
+            }
+            context.startActivity(android.content.Intent.createChooser(intent, "Condividi Carta"))
+        } catch (e: Exception) {
+            Toast.makeText(context, "Errore condivisione: ${e.message}", Toast.LENGTH_SHORT).show()
         }
     }
 }

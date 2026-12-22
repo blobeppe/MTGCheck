@@ -2,6 +2,7 @@ package com.example.mtgcheck
 
 import android.app.Application
 import androidx.appcompat.app.AppCompatDelegate
+import androidx.core.os.LocaleListCompat
 import coil.ImageLoader
 import coil.ImageLoaderFactory
 import okhttp3.OkHttpClient
@@ -15,6 +16,13 @@ class style : Application(), ImageLoaderFactory {
         AppCompatDelegate.setDefaultNightMode(
             AppCompatDelegate.MODE_NIGHT_YES
         )
+
+        // Ripristina la lingua salvata dall'utente all'avvio dell'applicazione
+        val savedLang = AppSettings.getLanguage(this)
+        if (savedLang.isNotBlank() && savedLang != AppSettings.LANG_SYSTEM) {
+            val localeList = LocaleListCompat.forLanguageTags(savedLang)
+            AppCompatDelegate.setApplicationLocales(localeList)
+        }
     }
 
     override fun newImageLoader(): ImageLoader {

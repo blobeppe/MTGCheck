@@ -13,7 +13,7 @@
         android:layout_height="wrap_content"
         android:paddingTop="16dp"
         android:paddingBottom="24dp"
-        android:text="MTGCHECK"
+        android:text="@string/home_title"
         android:textAlignment="center"
         android:textSize="32sp"
         android:textStyle="bold" />
@@ -23,55 +23,62 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginBottom="10dp"
-        android:text="Cerca Carta" />
+        android:text="@string/nav_search" />
+
+    <Button
+        android:id="@+id/queueButton"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginBottom="10dp"
+        android:text="Coda di Stampa &amp; Decklist" />
 
     <Button
         android:id="@+id/discord"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginBottom="10dp"
-        android:text="Discord's Chaotic Card" />
+        android:text="@string/nav_discord" />
 
     <Button
         android:id="@+id/momir"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginBottom="10dp"
-        android:text="Momir Random Vision" />
+        android:text="@string/nav_momir" />
 
     <Button
         android:id="@+id/token"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginBottom="10dp"
-        android:text="Token go brr" />
+        android:text="@string/nav_tokens" />
 
     <Button
         android:id="@+id/custom"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginBottom="10dp"
-        android:text="Custom Card / Token" />
+        android:text="@string/nav_custom" />
 
     <Button
         android:id="@+id/historyButton"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginBottom="10dp"
-        android:text="Storico Carte" />
+        android:text="@string/nav_history" />
 
     <Button
         android:id="@+id/stampante"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginBottom="10dp"
-        android:text="Connettere stampante" />
+        android:text="@string/nav_connect_printer" />
 
     <Button
         android:id="@+id/setting"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginBottom="10dp"
-        android:text="Opzioni" />
+        android:text="@string/nav_settings" />
 
 </LinearLayout>

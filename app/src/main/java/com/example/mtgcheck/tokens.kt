@@ -23,6 +23,12 @@ class tokens : AppCompatActivity() {
         enableEdgeToEdge()
         setContentView(R.layout.activity_tokens)
 
+        androidx.core.view.ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.main)) { v, insets ->
+            val systemBars = insets.getInsets(androidx.core.view.WindowInsetsCompat.Type.systemBars())
+            v.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom)
+            insets
+        }
+
         val recycler = findViewById<RecyclerView>(R.id.tokenRecycler)
         recycler.layoutManager = LinearLayoutManager(this)
 

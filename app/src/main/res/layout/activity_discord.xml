@@ -19,8 +19,31 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginBottom="8dp"
-            android:text="CHAOS CHAOS CHAOS CHAOS CHAOS"
+            android:text="@string/btn_chaos"
             android:textSize="20sp" />
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            android:gravity="center_vertical"
+            android:paddingVertical="4dp">
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/style_label"
+                android:textColor="@color/white"
+                android:textSize="15sp"
+                android:textStyle="bold" />
+
+            <Spinner
+                android:id="@+id/spinnerDitheringStyle"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:minHeight="40dp" />
+        </LinearLayout>
 
         <TextView
             android:id="@+id/topText"
@@ -79,7 +102,7 @@
             android:id="@+id/print"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="STAMPA" />
+            android:text="@string/btn_print" />
 
     </LinearLayout>
 </ScrollView>

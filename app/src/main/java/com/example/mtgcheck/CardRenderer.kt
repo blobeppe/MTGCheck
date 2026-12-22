@@ -625,6 +625,134 @@ fun applyBitmapStyleToArtwork(
                 }
             }
 
+            AppSettings.STYLE_STUCKI -> {
+                val errorBuffer = FloatArray(pixels.size)
+                for (i in pixels.indices) {
+                    val color = pixels[i]
+                    val alpha = (color shr 24) and 0xFF
+                    val gray = if (alpha < 128) 255 else (0.299 * ((color shr 16) and 0xFF) + 0.587 * ((color shr 8) and 0xFF) + 0.114 * (color and 0xFF)).toInt()
+
+                    val oldPixel = (gray + errorBuffer[i]).coerceIn(0f, 255f)
+                    val newPixel = if (oldPixel > 128) 255 else 0
+                    pixels[i] = if (newPixel == 255) Color.WHITE else Color.BLACK
+
+                    val err = (oldPixel - newPixel) / 42f
+                    val x = i % width
+                    val y = i / width
+
+                    if (x + 1 < width) errorBuffer[i + 1] += err * 8f
+                    if (x + 2 < width) errorBuffer[i + 2] += err * 4f
+                    if (y + 1 < height) {
+                        val row1 = (y + 1) * width
+                        if (x - 2 >= 0) errorBuffer[row1 + x - 2] += err * 2f
+                        if (x - 1 >= 0) errorBuffer[row1 + x - 1] += err * 4f
+                        errorBuffer[row1 + x] += err * 8f
+                        if (x + 1 < width) errorBuffer[row1 + x + 1] += err * 4f
+                        if (x + 2 < width) errorBuffer[row1 + x + 2] += err * 2f
+                    }
+                    if (y + 2 < height) {
+                        val row2 = (y + 2) * width
+                        if (x - 2 >= 0) errorBuffer[row2 + x - 2] += err * 1f
+                        if (x - 1 >= 0) errorBuffer[row2 + x - 1] += err * 2f
+                        errorBuffer[row2 + x] += err * 4f
+                        if (x + 1 < width) errorBuffer[row2 + x + 1] += err * 2f
+                        if (x + 2 < width) errorBuffer[row2 + x + 2] += err * 1f
+                    }
+                }
+            }
+
+            AppSettings.STYLE_JARVIS -> {
+                val errorBuffer = FloatArray(pixels.size)
+                for (i in pixels.indices) {
+                    val color = pixels[i]
+                    val alpha = (color shr 24) and 0xFF
+                    val gray = if (alpha < 128) 255 else (0.299 * ((color shr 16) and 0xFF) + 0.587 * ((color shr 8) and 0xFF) + 0.114 * (color and 0xFF)).toInt()
+
+                    val oldPixel = (gray + errorBuffer[i]).coerceIn(0f, 255f)
+                    val newPixel = if (oldPixel > 128) 255 else 0
+                    pixels[i] = if (newPixel == 255) Color.WHITE else Color.BLACK
+
+                    val err = (oldPixel - newPixel) / 48f
+                    val x = i % width
+                    val y = i / width
+
+                    if (x + 1 < width) errorBuffer[i + 1] += err * 7f
+                    if (x + 2 < width) errorBuffer[i + 2] += err * 5f
+                    if (y + 1 < height) {
+                        val row1 = (y + 1) * width
+                        if (x - 2 >= 0) errorBuffer[row1 + x - 2] += err * 3f
+                        if (x - 1 >= 0) errorBuffer[row1 + x - 1] += err * 5f
+                        errorBuffer[row1 + x] += err * 7f
+                        if (x + 1 < width) errorBuffer[row1 + x + 1] += err * 5f
+                        if (x + 2 < width) errorBuffer[row1 + x + 2] += err * 3f
+                    }
+                    if (y + 2 < height) {
+                        val row2 = (y + 2) * width
+                        if (x - 2 >= 0) errorBuffer[row2 + x - 2] += err * 1f
+                        if (x - 1 >= 0) errorBuffer[row2 + x - 1] += err * 3f
+                        errorBuffer[row2 + x] += err * 5f
+                        if (x + 1 < width) errorBuffer[row2 + x + 1] += err * 3f
+                        if (x + 2 < width) errorBuffer[row2 + x + 2] += err * 1f
+                    }
+                }
+            }
+
+            AppSettings.STYLE_BURKES -> {
+                val errorBuffer = FloatArray(pixels.size)
+                for (i in pixels.indices) {
+                    val color = pixels[i]
+                    val alpha = (color shr 24) and 0xFF
+                    val gray = if (alpha < 128) 255 else (0.299 * ((color shr 16) and 0xFF) + 0.587 * ((color shr 8) and 0xFF) + 0.114 * (color and 0xFF)).toInt()
+
+                    val oldPixel = (gray + errorBuffer[i]).coerceIn(0f, 255f)
+                    val newPixel = if (oldPixel > 128) 255 else 0
+                    pixels[i] = if (newPixel == 255) Color.WHITE else Color.BLACK
+
+                    val err = (oldPixel - newPixel) / 32f
+                    val x = i % width
+                    val y = i / width
+
+                    if (x + 1 < width) errorBuffer[i + 1] += err * 8f
+                    if (x + 2 < width) errorBuffer[i + 2] += err * 4f
+                    if (y + 1 < height) {
+                        val row1 = (y + 1) * width
+                        if (x - 2 >= 0) errorBuffer[row1 + x - 2] += err * 2f
+                        if (x - 1 >= 0) errorBuffer[row1 + x - 1] += err * 4f
+                        errorBuffer[row1 + x] += err * 8f
+                        if (x + 1 < width) errorBuffer[row1 + x + 1] += err * 4f
+                        if (x + 2 < width) errorBuffer[row1 + x + 2] += err * 2f
+                    }
+                }
+            }
+
+            AppSettings.STYLE_SIERRA -> {
+                val errorBuffer = FloatArray(pixels.size)
+                for (i in pixels.indices) {
+                    val color = pixels[i]
+                    val alpha = (color shr 24) and 0xFF
+                    val gray = if (alpha < 128) 255 else (0.299 * ((color shr 16) and 0xFF) + 0.587 * ((color shr 8) and 0xFF) + 0.114 * (color and 0xFF)).toInt()
+
+                    val oldPixel = (gray + errorBuffer[i]).coerceIn(0f, 255f)
+                    val newPixel = if (oldPixel > 128) 255 else 0
+                    pixels[i] = if (newPixel == 255) Color.WHITE else Color.BLACK
+
+                    val err = (oldPixel - newPixel) / 16f
+                    val x = i % width
+                    val y = i / width
+
+                    if (x + 1 < width) errorBuffer[i + 1] += err * 4f
+                    if (x + 2 < width) errorBuffer[i + 2] += err * 3f
+                    if (y + 1 < height) {
+                        val row1 = (y + 1) * width
+                        if (x - 2 >= 0) errorBuffer[row1 + x - 2] += err * 1f
+                        if (x - 1 >= 0) errorBuffer[row1 + x - 1] += err * 2f
+                        errorBuffer[row1 + x] += err * 3f
+                        if (x + 1 < width) errorBuffer[row1 + x + 1] += err * 2f
+                        if (x + 2 < width) errorBuffer[row1 + x + 2] += err * 1f
+                    }
+                }
+            }
+
             AppSettings.STYLE_THRESHOLD -> {
                 for (i in pixels.indices) {
                     val color = pixels[i]

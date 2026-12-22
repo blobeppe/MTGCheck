@@ -4,9 +4,13 @@ import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.net.Uri
 import android.os.Bundle
+import android.view.View
+import android.widget.AdapterView
+import android.widget.ArrayAdapter
 import android.widget.Button
 import android.widget.EditText
 import android.widget.ImageView
+import android.widget.Spinner
 import android.widget.TextView
 import android.widget.Toast
 import androidx.activity.enableEdgeToEdge
@@ -58,8 +62,55 @@ class CustomCard : AppCompatActivity() {
         val removeImageButton = findViewById<Button>(R.id.removeImageButton)
         val generateButton = findViewById<Button>(R.id.generateButton)
         val printButton = findViewById<Button>(R.id.printButton)
+        val printArtworkOnlyButton = findViewById<Button>(R.id.printArtworkOnlyButton)
         val helpButton = findViewById<TextView>(R.id.helpButton)
         val previewImage = findViewById<ImageView>(R.id.previewImage)
+        val spinnerDithering = findViewById<Spinner>(R.id.spinnerDitheringStyle)
+
+        // Spinner per la selezione dello stile Dithering in-page
+        val stylesDisplay = arrayOf(
+            "Atkinson Dithering (Consigliato)",
+            "Floyd-Steinberg Dithering",
+            "Stucki Dithering (Alta Definizione)",
+            "Jarvis-Judice-Ninke Dithering",
+            "Burkes Dithering (Veloce)",
+            "Sierra Dithering (Equilibrato)",
+            "Halftone (Bayer Retino)",
+            "Soglia Bianco/Nero (High Contrast)"
+        )
+        val stylesKeys = arrayOf(
+            AppSettings.STYLE_ATKINSON,
+            AppSettings.STYLE_FLOYD_STEINBERG,
+            AppSettings.STYLE_STUCKI,
+            AppSettings.STYLE_JARVIS,
+            AppSettings.STYLE_BURKES,
+            AppSettings.STYLE_SIERRA,
+            AppSettings.STYLE_HALFTONE,
+            AppSettings.STYLE_THRESHOLD
+        )
+        val ditherAdapter = ArrayAdapter(
+            this,
+            android.R.layout.simple_spinner_dropdown_item,
+            stylesDisplay
+        )
+        spinnerDithering.adapter = ditherAdapter
+
+        val currentStyle = AppSettings.getBitmapStyle(this)
+        val initialDitherIndex = stylesKeys.indexOf(currentStyle).coerceAtLeast(0)
+        spinnerDithering.setSelection(initialDitherIndex)
+
+        spinnerDithering.onItemSelectedListener = object : AdapterView.OnItemSelectedListener {
+            override fun onItemSelected(parent: AdapterView<*>?, view: View?, position: Int, id: Long) {
+                val selectedKey = stylesKeys.getOrElse(position) { AppSettings.STYLE_ATKINSON }
+                if (selectedKey != AppSettings.getBitmapStyle(this@CustomCard)) {
+                    AppSettings.setBitmapStyle(this@CustomCard, selectedKey)
+                    if (previewImage.visibility == View.VISIBLE) {
+                        generateButton.performClick()
+                    }
+                }
+            }
+            override fun onNothingSelected(parent: AdapterView<*>?) {}
+        }
 
         selectImageButton.setOnClickListener {
             pickImage.launch("image/*")
@@ -145,12 +196,10 @@ class CustomCard : AppCompatActivity() {
             )
 
             generatedCardBitmap = bitmap
-            previewImage.visibility = android.view.View.VISIBLE
+            previewImage.visibility = View.VISIBLE
             previewImage.setImageBitmap(bitmap)
             printButton.isEnabled = true
         }
-
-        val printArtworkOnlyButton = findViewById<Button>(R.id.printArtworkOnlyButton)
 
         // Stampa della carta generata
         printButton.setOnClickListener @androidx.annotation.RequiresPermission(android.Manifest.permission.BLUETOOTH_CONNECT) {

@@ -1,0 +1,60 @@
+<resources>
+    <string name="app_name">MTGCheck</string>
+    <string name="question_mark">\?</string>
+
+    <!-- Settings -->
+    <string name="settings_title">Print &amp; App Settings</string>
+    <string name="settings_language">App Language:</string>
+    <string name="settings_print_artwork">Print artwork</string>
+    <string name="settings_grayscale">Grayscale</string>
+    <string name="settings_dithering_style">Dithering / Bitmap Style:</string>
+
+    <!-- Navigation &amp; Home -->
+    <string name="home_title">MTGCHECK</string>
+    <string name="nav_search">Card Search</string>
+    <string name="nav_discord">Discord\'s Chaotic Card</string>
+    <string name="nav_momir">Momir Random Vision</string>
+    <string name="nav_tokens">Tokens</string>
+    <string name="nav_custom">Custom Card / Token</string>
+    <string name="nav_history">Card History</string>
+    <string name="nav_connect_printer">Connect Printer</string>
+    <string name="nav_settings">Settings</string>
+
+    <!-- Actions &amp; Buttons -->
+    <string name="btn_search">Search Card</string>
+    <string name="btn_search_token">Search Token</string>
+    <string name="btn_momirize">Momirize</string>
+    <string name="btn_chaos">CHAOS CHAOS CHAOS CHAOS CHAOS</string>
+    <string name="btn_print">PRINT</string>
+    <string name="btn_print_full">PRINT FULL CARD</string>
+    <string name="btn_print_artwork_only">PRINT ARTWORK ONLY (MAGIC FORMAT)</string>
+    <string name="btn_delete">Delete</string>
+    <string name="btn_edit">Edit</string>
+    <string name="btn_clear_all">Clear All</string>
+
+    <!-- Custom Card -->
+    <string name="custom_title">Generate Custom Card</string>
+    <string name="custom_name_hint">Card name</string>
+    <string name="custom_mana_hint">Mana Cost (e.g. {3}{G}{G})</string>
+    <string name="custom_type_hint">Type (e.g. Creature — Elf Warrior)</string>
+    <string name="custom_rules_hint">Oracle Rules Text (e.g. {T}: Add {G})</string>
+    <string name="custom_power_hint">Power</string>
+    <string name="custom_toughness_hint">Toughness</string>
+    <string name="custom_choose_art">Choose artwork</string>
+    <string name="custom_remove_art">Remove artwork</string>
+    <string name="custom_generate">Generate Card Preview</string>
+
+    <!-- History -->
+    <string name="history_title">Card History</string>
+    <string name="history_empty">No cards in history</string>
+
+    <!-- Search &amp; Sort &amp; Style -->
+    <string name="sort_label">Sort order: </string>
+    <string name="style_label">Dithering Style: </string>
+    <string name="search_hint">search card</string>
+    <string name="token_search_hint">search token</string>
+    <string name="tokens_title">Tokens</string>
+    <string name="momir_title">Momir Vision</string>
+    <string name="momir_life_text">Your starting life is increased by 4</string>
+    <string name="momir_rules_text">{X}, Discard a card: Create a token that\'s a copy of a creature card with mana value X chosen at random. Activate only as a sorcery and only once each turn.</string>
+</resources>

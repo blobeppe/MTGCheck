@@ -18,7 +18,7 @@
             android:paddingTop="10dp"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="Momir Vision"
+            android:text="@string/momir_title"
             android:textSize="25dp"
             android:textAlignment="center"
             android:textColor="@color/black" />
@@ -33,7 +33,30 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginBottom="8dp"
-            android:text="Momirizza" />
+            android:text="@string/btn_momirize" />
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            android:gravity="center_vertical"
+            android:paddingVertical="4dp">
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/style_label"
+                android:textColor="@color/black"
+                android:textSize="15sp"
+                android:textStyle="bold" />
+
+            <Spinner
+                android:id="@+id/spinnerDitheringStyle"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:minHeight="40dp" />
+        </LinearLayout>
 
         <TextView
             android:id="@+id/topText"
@@ -92,13 +115,13 @@
             android:id="@+id/print"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="STAMPA" />
+            android:text="@string/btn_print" />
 
         <TextView
             android:paddingTop="10dp"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="Your starting life is increased by 4"
+            android:text="@string/momir_life_text"
             android:textSize="20dp"
             android:textColor="@color/white" />
 
@@ -106,7 +129,7 @@
             android:paddingTop="6dp"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="{X},Discard a card: Create a token that’s a copy of a creature card with mana value X chosen at random. Activate only as a sorcery and only once each turn."
+            android:text="@string/momir_rules_text"
             android:textSize="20dp"
             android:textColor="@color/white" />
 

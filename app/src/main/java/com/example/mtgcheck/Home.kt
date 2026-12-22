@@ -37,6 +37,11 @@ class Home : AppCompatActivity() {
 
         }
 
+        val queueButton = findViewById<Button>(R.id.queueButton)
+        queueButton.setOnClickListener {
+            startActivity(Intent(this, PrintQueueActivity::class.java))
+        }
+
         val discordButton = findViewById<Button>(R.id.discord)
         discordButton.setOnClickListener {
 

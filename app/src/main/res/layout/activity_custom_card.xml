@@ -22,7 +22,7 @@
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
-                android:text="Genera Carta Custom"
+                android:text="@string/custom_title"
                 android:textSize="24sp"
                 android:textStyle="bold" />
 
@@ -44,26 +44,26 @@
             android:id="@+id/nameInput"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:hint="Nome carta" />
+            android:hint="@string/custom_name_hint" />
 
         <EditText
             android:id="@+id/manaInput"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:hint="Costo Mana (es. {3}{G}{G})" />
+            android:hint="@string/custom_mana_hint" />
 
         <EditText
             android:id="@+id/typeInput"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:hint="Tipo (es. Creature — Elf Warrior)" />
+            android:hint="@string/custom_type_hint" />
 
         <EditText
             android:id="@+id/rulesInput"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:gravity="top"
-            android:hint="Testo regole (es. {T}: Aggiungi {G})"
+            android:hint="@string/custom_rules_hint"
             android:minLines="3" />
 
         <LinearLayout
@@ -76,14 +76,14 @@
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
-                android:hint="Power" />
+                android:hint="@string/custom_power_hint" />
 
             <EditText
                 android:id="@+id/toughnessInput"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
-                android:hint="Toughness" />
+                android:hint="@string/custom_toughness_hint" />
         </LinearLayout>
 
         <LinearLayout
@@ -97,21 +97,43 @@
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
-                android:text="Scegli artwork" />
+                android:text="@string/custom_choose_art" />
 
             <Button
                 android:id="@+id/removeImageButton"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
-                android:text="Rimuovi artwork" />
+                android:text="@string/custom_remove_art" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            android:gravity="center_vertical"
+            android:paddingVertical="4dp">
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/style_label"
+                android:textSize="15sp"
+                android:textStyle="bold" />
+
+            <Spinner
+                android:id="@+id/spinnerDitheringStyle"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:minHeight="40dp" />
         </LinearLayout>
 
         <Button
             android:id="@+id/generateButton"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="Genera Anteprima Carta" />
+            android:text="@string/custom_generate" />
 
         <ImageView
             android:id="@+id/previewImage"
@@ -128,14 +150,14 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:enabled="false"
-            android:text="STAMPA CARTA COMPLETA" />
+            android:text="@string/btn_print_full" />
 
         <Button
             android:id="@+id/printArtworkOnlyButton"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="6dp"
-            android:text="STAMPA SOLO ARTWORK (FORMATO MAGIC)" />
+            android:text="@string/btn_print_artwork_only" />
 
     </LinearLayout>
 </ScrollView>

@@ -1,0 +1,87 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical"
+    android:layout_marginVertical="6dp"
+    android:layout_marginHorizontal="2dp"
+    android:background="@android:drawable/dialog_holo_light_frame"
+    android:padding="12dp">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:gravity="center_vertical">
+
+        <ImageView
+            android:id="@+id/searchCardImage"
+            android:layout_width="80dp"
+            android:layout_height="60dp"
+            android:scaleType="centerCrop"
+            android:layout_marginEnd="10dp" />
+
+        <LinearLayout
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:orientation="vertical">
+
+            <TextView
+                android:id="@+id/searchCardName"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="Card Name"
+                android:textSize="17sp"
+                android:textColor="@color/black"
+                android:textStyle="bold" />
+
+            <TextView
+                android:id="@+id/searchCardType"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="Type Line"
+                android:textSize="13sp"
+                android:textColor="#616161" />
+
+            <TextView
+                android:id="@+id/searchCardOracle"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:maxLines="2"
+                android:ellipsize="end"
+                android:text="Rules text..."
+                android:textSize="12sp"
+                android:textColor="#757575" />
+        </LinearLayout>
+    </LinearLayout>
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:gravity="end"
+        android:paddingTop="8dp">
+
+        <Button
+            android:id="@+id/btnQueueCard"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginEnd="6dp"
+            android:text="+ Coda" />
+
+        <Button
+            android:id="@+id/btnSelectCard"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginEnd="6dp"
+            android:text="Anteprima" />
+
+        <Button
+            android:id="@+id/btnPrintCard"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Stampa" />
+    </LinearLayout>
+
+</LinearLayout>

@@ -5,7 +5,8 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:orientation="vertical"
-    android:padding="16dp"
+    android:paddingHorizontal="20dp"
+    android:paddingVertical="16dp"
     tools:context=".Settings">
 
     <TextView
@@ -13,17 +14,33 @@
         android:layout_height="wrap_content"
         android:paddingTop="10dp"
         android:paddingBottom="16dp"
-        android:text="Opzioni Stampa"
+        android:text="@string/settings_title"
         android:textAlignment="center"
         android:textSize="24sp"
         android:textStyle="bold" />
+
+    <TextView
+        android:id="@+id/labelLanguage"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:paddingTop="8dp"
+        android:paddingBottom="4dp"
+        android:text="@string/settings_language"
+        android:textSize="18sp"
+        android:textStyle="bold" />
+
+    <Spinner
+        android:id="@+id/spinnerLanguage"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:minHeight="48dp" />
 
     <Switch
         android:id="@+id/switchArtwork"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:paddingVertical="12dp"
-        android:text="Stampa artwork"
+        android:text="@string/settings_print_artwork"
         android:textSize="18sp" />
 
     <Switch
@@ -31,7 +48,7 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:paddingVertical="12dp"
-        android:text="Scala di grigi"
+        android:text="@string/settings_grayscale"
         android:textSize="18sp" />
 
     <TextView
@@ -40,7 +57,7 @@
         android:layout_height="wrap_content"
         android:paddingTop="16dp"
         android:paddingBottom="8dp"
-        android:text="Stile Dithering / Bitmap:"
+        android:text="@string/settings_dithering_style"
         android:textSize="18sp"
         android:textStyle="bold" />
 
