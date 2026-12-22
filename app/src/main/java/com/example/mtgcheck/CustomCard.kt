@@ -130,6 +130,8 @@ class CustomCard : AppCompatActivity() {
                 keywords = null
             )
 
+            HistoryManager.addHistoryItem(this@CustomCard, card, "CUSTOM")
+
             val artworkMap = mutableMapOf<String, Bitmap>()
             selectedArtwork?.let {
                 artworkMap[card.name] = it
@@ -148,6 +150,8 @@ class CustomCard : AppCompatActivity() {
             printButton.isEnabled = true
         }
 
+        val printArtworkOnlyButton = findViewById<Button>(R.id.printArtworkOnlyButton)
+
         // Stampa della carta generata
         printButton.setOnClickListener @androidx.annotation.RequiresPermission(android.Manifest.permission.BLUETOOTH_CONNECT) {
             val bitmap = generatedCardBitmap
@@ -156,6 +160,29 @@ class CustomCard : AppCompatActivity() {
             } else {
                 Toast.makeText(this, "Genera prima l'anteprima della carta!", Toast.LENGTH_SHORT).show()
             }
+        }
+
+        // Stampa solo artwork in formato carta Magic
+        printArtworkOnlyButton.setOnClickListener @androidx.annotation.RequiresPermission(android.Manifest.permission.BLUETOOTH_CONNECT) {
+            val artwork = selectedArtwork
+            if (artwork != null) {
+                val artworkCardBitmap = CardRenderer.createArtworkOnlyBitmap(this@CustomCard, artwork)
+                printBitmap(this@CustomCard, artworkCardBitmap)
+            } else {
+                Toast.makeText(this@CustomCard, "Seleziona prima un'artwork con 'Scegli artwork'!", Toast.LENGTH_SHORT).show()
+            }
+        }
+
+        // Se aperto dallo storico per "Modifica", precompila i campi e genera la carta
+        if (intent.hasExtra("EXTRA_EDIT_NAME")) {
+            nameInput.setText(intent.getStringExtra("EXTRA_EDIT_NAME") ?: "")
+            manaInput.setText(intent.getStringExtra("EXTRA_EDIT_MANA") ?: "")
+            typeInput.setText(intent.getStringExtra("EXTRA_EDIT_TYPE") ?: "")
+            rulesInput.setText(intent.getStringExtra("EXTRA_EDIT_ORACLE") ?: "")
+            powerInput.setText(intent.getStringExtra("EXTRA_EDIT_POWER") ?: "")
+            toughnessInput.setText(intent.getStringExtra("EXTRA_EDIT_TOUGHNESS") ?: "")
+
+            generateButton.performClick()
         }
     }
 }

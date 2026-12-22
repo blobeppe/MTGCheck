@@ -97,7 +97,7 @@ class Home : AppCompatActivity() {
                         val device =
                             PrintManager.getDeviceAt(which)
 
-                        PrintManager.setSelectedDevice(device)
+                        PrintManager.setSelectedDevice(device, this)
 
                         android.util.Log.d(
                             "PRINT_TEST",
@@ -142,6 +142,15 @@ class Home : AppCompatActivity() {
             )
         }
 
+        val historyButton =
+            findViewById<Button>(R.id.historyButton)
+
+        historyButton.setOnClickListener {
+            startActivity(
+                Intent(this, HistoryActivity::class.java)
+            )
+        }
+
 
     }
 
@@ -176,7 +185,7 @@ class Home : AppCompatActivity() {
                             val device =
                                 PrintManager.getDeviceAt(which)
 
-                            PrintManager.setSelectedDevice(device)
+                            PrintManager.setSelectedDevice(device, this)
                             device.uuids?.forEach {
 
                                 android.util.Log.d(

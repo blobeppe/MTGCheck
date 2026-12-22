@@ -55,6 +55,7 @@ class momirvigsionary : AppCompatActivity() {
                     val mv = costSelector.value
                     val card = RetrofitClient.api.getRandomCard("t:creature mv:$mv -is:unset game:paper")
                     currentCard = card
+                    HistoryManager.addHistoryItem(this@momirvigsionary, card, "MOMIR")
 
                     CardUiHelper.displayCard(
                         this@momirvigsionary,

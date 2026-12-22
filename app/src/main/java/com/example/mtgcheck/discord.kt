@@ -50,6 +50,7 @@ class discord : AppCompatActivity() {
 
                     val card = RetrofitClient.api.getRandomCard("-t:land game:paper")
                     currentCard = card
+                    HistoryManager.addHistoryItem(this@discord, card, "DISCORD")
 
                     CardUiHelper.displayCard(
                         this@discord,

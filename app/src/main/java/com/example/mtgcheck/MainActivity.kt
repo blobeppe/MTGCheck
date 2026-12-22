@@ -101,6 +101,7 @@ class MainActivity : AppCompatActivity() {
 
         // Funzione per mostrare e preparare la carta selezionata per la stampa
         fun selectAndDisplayCard(card: CardResponse) {
+            HistoryManager.addHistoryItem(this@MainActivity, card, "RICERCA")
             lifecycleScope.launch {
                 CardUiHelper.displayCard(
                     this@MainActivity,

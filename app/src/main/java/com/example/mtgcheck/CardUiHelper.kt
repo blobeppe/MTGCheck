@@ -2,24 +2,32 @@ package com.example.mtgcheck
 
 import android.content.Context
 import android.graphics.Bitmap
+import android.graphics.Color
 import android.graphics.drawable.BitmapDrawable
+import android.util.Log
+import android.view.View
 import android.widget.Button
 import android.widget.ImageView
 import android.widget.TextView
+import android.widget.Toast
 import androidx.appcompat.app.AlertDialog
-import android.graphics.Color
+import androidx.core.graphics.drawable.toBitmap
+import androidx.lifecycle.lifecycleScope
 import coil.imageLoader
 import coil.load
 import coil.request.ImageRequest
 import coil.request.SuccessResult
-import androidx.core.graphics.drawable.toBitmap
-import androidx.lifecycle.lifecycleScope
-import android.widget.Toast
 import kotlinx.coroutines.launch
 
-
+/**
+ * Helper per l'interfaccia utente che gestisce la visualizzazione delle carte,
+ * l'estrazione sicura delle immagini dagli ImageView, il caching di Coil e la preparazione alla stampa.
+ */
 object CardUiHelper {
 
+    /**
+     * Verifica che una Bitmap sia valida e non sia un'immagine completamente bianca, vuota o corrotta.
+     */
     fun isBitmapValidImage(bitmap: Bitmap?): Boolean {
         if (bitmap == null || bitmap.isRecycled || bitmap.width <= 10 || bitmap.height <= 10) {
             return false
@@ -33,6 +41,7 @@ object CardUiHelper {
             val stepX = (width / 6).coerceAtLeast(1)
             val stepY = (height / 6).coerceAtLeast(1)
 
+            // Campiona pixel attraverso l'immagine per verificare la presenza di variazioni di colore
             for (x in stepX until width step stepX) {
                 for (y in stepY until height step stepY) {
                     val pixel = bitmap.getPixel(x, y)
@@ -50,6 +59,9 @@ object CardUiHelper {
         }
     }
 
+    /**
+     * Scarica o recupera dalla cache di Coil l'artwork di una carta tramite URL.
+     */
     private suspend fun downloadArtwork(
         context: Context,
         url: String
@@ -63,19 +75,20 @@ object CardUiHelper {
             val result = context.imageLoader.execute(request)
 
             if (result is SuccessResult) {
-                result.drawable.toBitmap(
-                    config = Bitmap.Config.ARGB_8888
-                )
+                result.drawable.toBitmap(config = Bitmap.Config.ARGB_8888)
             } else {
-                android.util.Log.e("SCRYFALL_IMAGE", "Coil image execute failed for $url")
+                Log.e("SCRYFALL_IMAGE", "Download immagine Coil fallito per $url")
                 null
             }
         } catch (e: Exception) {
-            android.util.Log.e("SCRYFALL_IMAGE", "Error loading image from $url: ${e.message}", e)
+            Log.e("SCRYFALL_IMAGE", "Errore nel caricamento dell'immagine $url: ${e.message}", e)
             null
         }
     }
 
+    /**
+     * Estrae la Bitmap direttamente da un ImageView sullo schermo, gestendo sia BitmapDrawable che CrossfadeDrawable.
+     */
     fun extractBitmapFromImageView(imageView: ImageView?): Bitmap? {
         val drawable = imageView?.drawable ?: return null
         return try {
@@ -95,6 +108,10 @@ object CardUiHelper {
         }
     }
 
+    /**
+     * Crea la mappa delle immagini per ciascuna faccia della carta, tentando prima l'estrazione
+     * dagli ImageView a schermo e ricorrendo poi al recupero da Coil.
+     */
     private suspend fun createArtworkMap(
         context: Context,
         card: CardResponse,
@@ -104,6 +121,7 @@ object CardUiHelper {
 
         val artworkMap = mutableMapOf<String, Bitmap>()
 
+        // 1. Estrazione diretta dagli ImageView sullo schermo (senza richieste di rete aggiuntive)
         val firstBitmap = extractBitmapFromImageView(firstImage)
         val secondBitmap = extractBitmapFromImageView(secondImage)
 
@@ -126,6 +144,7 @@ object CardUiHelper {
             }
         }
 
+        // 2. Se una o più facce mancano nella mappa, recupera tramite Coil (che controlla prima la memoria cache)
         if (!card.card_faces.isNullOrEmpty()) {
             for (face in card.card_faces) {
                 if (!artworkMap.containsKey(face.name)) {
@@ -156,7 +175,10 @@ object CardUiHelper {
         return artworkMap
     }
 
-
+    /**
+     * Prepara e mostra la carta renderizzando l'anteprima bitmap direttamente in `previewImage`
+     * e nascondendo le viste di testo e immagini grezze.
+     */
     suspend fun displayCard(
         context: Context,
         card: CardResponse,
@@ -172,14 +194,15 @@ object CardUiHelper {
         firstImage.rotation = 0f
         secondImage.rotation = 0f
 
-        topText.visibility = android.view.View.GONE
-        bottomText.visibility = android.view.View.GONE
-        secondTopText.visibility = android.view.View.GONE
-        secondBotText.visibility = android.view.View.GONE
-        firstImage.visibility = android.view.View.GONE
-        secondImage.visibility = android.view.View.GONE
+        // Nasconde le viste grezze di testo per mostrare unicamente la preview della carta
+        topText.visibility = View.GONE
+        bottomText.visibility = View.GONE
+        secondTopText.visibility = View.GONE
+        secondBotText.visibility = View.GONE
+        firstImage.visibility = View.GONE
+        secondImage.visibility = View.GONE
 
-        previewImage?.visibility = android.view.View.VISIBLE
+        previewImage?.visibility = View.VISIBLE
 
         if (!card.card_faces.isNullOrEmpty()) {
             val front = card.card_faces.getOrNull(0)
@@ -221,7 +244,9 @@ object CardUiHelper {
         previewImage?.setImageBitmap(bitmap)
     }
 
-
+    /**
+     * Configura il pulsante di stampa della carta associandovi la finestra di dialogo e l'invio a PrintManager.
+     */
     fun setupPrintButton(
         activity: androidx.appcompat.app.AppCompatActivity,
         card: CardResponse,
@@ -243,16 +268,13 @@ object CardUiHelper {
                     activity.lifecycleScope.launch {
 
                         try {
+                            val showArtwork = AppSettings.isPrintArtworkEnabled(activity)
 
-                            val showArtwork =
-                                AppSettings.isPrintArtworkEnabled(activity)
-
-                            val artworkMap =
-                                if (showArtwork) {
-                                    createArtworkMap(activity, card, firstImage, secondImage)
-                                } else {
-                                    mutableMapOf()
-                                }
+                            val artworkMap = if (showArtwork) {
+                                createArtworkMap(activity, card, firstImage, secondImage)
+                            } else {
+                                mutableMapOf()
+                            }
 
                             val bitmap = CardRenderer.createCardBitmap(
                                 context = activity,
@@ -269,7 +291,6 @@ object CardUiHelper {
                             )
 
                         } catch (e: Exception) {
-
                             Toast.makeText(
                                 activity,
                                 "Errore: ${e.message}",
@@ -282,5 +303,4 @@ object CardUiHelper {
                 .show()
         }
     }
-
 }
