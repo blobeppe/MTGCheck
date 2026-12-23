@@ -234,9 +234,6 @@ class MainActivity : AppCompatActivity() {
                 onPrintDirectly = { card ->
                     selectAndDisplayCard(card)
                     printButton.performClick()
-                },
-                onAddToQueue = { card ->
-                    PrintQueueManager.addToQueue(this@MainActivity, card, 1)
                 }
             )
         }
@@ -312,8 +309,7 @@ class MainActivity : AppCompatActivity() {
 class SearchResultsAdapter(
     private val cards: List<CardResponse>,
     private val onSelectCard: (CardResponse) -> Unit,
-    private val onPrintDirectly: (CardResponse) -> Unit,
-    private val onAddToQueue: (CardResponse) -> Unit
+    private val onPrintDirectly: (CardResponse) -> Unit
 ) : RecyclerView.Adapter<SearchResultsAdapter.ViewHolder>() {
 
     class ViewHolder(view: View) : RecyclerView.ViewHolder(view) {
@@ -323,7 +319,6 @@ class SearchResultsAdapter(
         val oracle: TextView = view.findViewById(R.id.searchCardOracle)
         val btnSelect: Button = view.findViewById(R.id.btnSelectCard)
         val btnPrint: Button = view.findViewById(R.id.btnPrintCard)
-        val btnQueue: Button = view.findViewById(R.id.btnQueueCard)
     }
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): ViewHolder {
@@ -343,7 +338,6 @@ class SearchResultsAdapter(
 
         holder.btnSelect.setOnClickListener { onSelectCard(card) }
         holder.btnPrint.setOnClickListener { onPrintDirectly(card) }
-        holder.btnQueue.setOnClickListener { onAddToQueue(card) }
     }
 
     override fun getItemCount(): Int = cards.size

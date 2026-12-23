@@ -1,71 +1,72 @@
 # MTGCheck 🃏🖨️
 
-**MTGCheck** è un'applicazione Android nativa sviluppata per gli appassionati di *Magic: The Gathering*. L'app permette di cercare carte, generare carte casuali per modalità di gioco come Momir o Discord Chaos, creare carte/token custom personalizzati e **stampare proxy su stampanti termiche Bluetooth da 58mm** con algoritmi di dithering dedicati.
+**MTGCheck** is a native Android application built for *Magic: The Gathering* players and enthusiasts. The app allows users to search for cards, generate random cards for game modes like Momir or Discord Chaos, create custom proxies/tokens, and **print card proxies directly onto 58mm Bluetooth thermal printers** using specialized dithering algorithms.
 
 ---
 
-## 🚀 Funzionalità Principali
+## 🚀 Key Features
 
-### 🔍 Cerca Carta (Integrazione Scryfall)
-* Ricerca avanzata di carte con autocomplete in tempo reale.
-* Ordinamento personalizzabile dei risultati secondo le API di Scryfall:
-  * Nome (A-Z)
-  * Più recenti (Data di rilascio)
-  * Costo di Mana (CMC)
-  * Rarità
-  * Popolarità (EDHREC Rank)
-* Se la ricerca restituisce più risultati, viene mostrata una lista di selezione per scegliere la versione o l'edizione esatta desiderata.
+### 🔍 Card Search (Scryfall Integration)
+* Advanced card search with real-time auto-completion.
+* Customizable result sorting options via Scryfall API:
+  * Name (A-Z)
+  * Newest First (Release Date)
+  * Mana Value (CMC)
+  * Rarity
+  * Popularity (EDHREC Rank)
+* Paginated Scryfall-like search results (10 cards per page) with direct preview, print, and card selection.
 
-### 🎲 Modalità di Gioco
-* **Discord's Chaotic Card**: Genera una carta casuale non-terra da carta stampata.
-* **Momir Random Vision**: Seleziona un valore di mana (MV da 0 a 16) e genera una creatura casuale per il formato Momir Basic.
-* **Token go brr**: Cerca e stampa token ufficiali di Magic.
+### 🎲 Game Modes
+* **Discord's Chaotic Card**: Generates a random non-land paper-printed card.
+* **Momir Random Vision**: Select a mana value (MV from 0 to 16) to generate a random creature card for the Momir Basic format.
+* **Tokens**: Search and print official Magic tokens.
 
-### ✍️ Genera Carta Custom / Token
-* Crea carte o token totalmente personalizzati inserendo Nome, Costo di Mana, Tipo, Testo Regole, Forza e Costituzione.
-* Caricamento di artwork personalizzate dalla galleria del telefono.
-* **Pulsante Guida `?`**: Guida interattiva che mostra la sintassi per inserire simboli mana (`{W}`, `{U}`, `{B}`, `{R}`, `{G}`, `{C}`, `{0}`..`{20}`), TAP (`{T}`), UNTAP (`{Q}`), Zampa (`{P}`), Infinito (`{∞}`) e Mana Firexiano/Ibrido (`{W/P}`, `{W/U}`, `{2/B}`).
-* **Doppia Modalità di Stampa**:
-  * **Stampa Carta Completa**: Genera l'anteprima bitmap della carta intera con testo e riquadro artwork.
-  * **Stampa Solo Artwork (Formato Magic)**: Ridimensiona l'immagine nelle proporzioni ufficiali di una carta di Magic (`63mm x 88mm`) riempiendo l'intero riquadro senza spazi bianchi.
+### ✍️ Custom Card / Token Generator
+* Create fully custom cards or tokens by entering Card Name, Mana Cost, Type Line, Oracle Rules Text, Power, and Toughness.
+* Upload custom artwork directly from your device photo gallery.
+* **Help Guide Button `?`**: Interactive guide displaying the exact syntax for embedding mana symbols (`{W}`, `{U}`, `{B}`, `{R}`, `{G}`, `{C}`, `{0}`..`{20}`), TAP (`{T}`), UNTAP (`{Q}`), Paw (`{P}`), Infinity (`{∞}`), and Phyrexian/Hybrid Mana (`{W/P}`, `{W/U}`, `{2/B}`).
+* **Dual Printing Modes**:
+  * **Print Full Card**: Generates the complete card preview bitmap including text and artwork frame.
+  * **Print Artwork Only (Magic Format)**: Resizes and stretches the image to fit official Magic card dimensions (`63mm x 88mm`), filling the entire card area without blank margins.
 
-### 📜 Storico Carte ("Storico")
-* Salvataggio automatico di tutte le carte cercate, create o generate (`RICERCA`, `DISCORD`, `MOMIR`, `CUSTOM`).
-* **Pulsante "Modifica"**: Apre la carta nello strumento Custom Card con tutti i campi precompilati per modificarla e rigenerarla rapidamente.
-* **Pulsante "Elimina" & "Elimina Tutto"**: Rimuove singoli elementi o svuota l'intero storico.
-* **Ristampa Rapida**: Consente di ristampare qualsiasi carta dello storico con un singolo tocco.
+### 📜 Card History ("Storico")
+* Automatic persistent history tracking for searched, created, or generated cards (`SEARCH`, `DISCORD`, `MOMIR`, `CUSTOM`).
+* **"Edit" ("Modifica") Button**: Opens the card in the Custom Card tool with all fields pre-filled for fast editing and regeneration.
+* **"Delete" & "Clear All" Buttons**: Remove individual items or wipe the entire history.
+* **Quick Reprint**: Reprint any saved history card with a single tap.
 
-### 🖨️ Stampa Termica Bluetooth & Dithering
-* Connessione rapida a stampanti termiche Bluetooth da 58mm (384 pixel/dots di larghezza).
-* **Memorizzazione Stampante**: L'ultima stampante selezionata viene evidenziata in cima alla lista con la stella `★` e ripristinata automaticamente all'avvio dell'app.
-* **8 Stili di Dithering / Rendering Bitmap**:
-  1. *Atkinson Dithering* (Consigliato per nitidezza e contrasto elevato)
-  2. *Floyd-Steinberg Dithering* (Sfumature morbide 2D)
-  3. *Stucki Dithering* (Alta definizione a 3 righe)
-  4. *Jarvis-Judice-Ninke Dithering* (Sfumature ad alta risoluzione)
-  5. *Burkes Dithering* (Rendering rapido a 2 righe)
-  6. *Sierra Dithering* (Bilanciato)
-  7. *Halftone Bayer* (Effetto retino stile fumetto)
-  8. *Soglia Bianco/Nero* (High Contrast 1-bit)
-* Opzione **Scala di Grigi** per anteprime e stampe monocromatiche.
-
----
-
-## 🛠️ Tecnologie Utilizzate
-
-* **Linguaggio**: [Kotlin](https://kotlinlang.org/)
-* **Architettura**: Android Jetpack, Coroutines & LifecycleScope
-* **Rete & API**: [Retrofit 2](https://square.github.io/retrofit/) & [Gson Converter](https://github.com/google/gson)
-* **Caricamento Immagini**: [Coil 2.x](https://coil-kt.github.io/coil/)
-* **Stampa Termica**: [DantSu ESCPOS Thermal Printer Android](https://github.com/DantSu/ESCPOS-ThermalPrinter-Android)
-* **Fonte Dati Carte**: [Scryfall API](https://scryfall.com/docs/api)
-* **Font Simboli Mana**: [Mana Font](https://andrewg.ibson.name/mana/) da Andrew S. Gibson
+### 🖨️ Bluetooth Thermal Printing & Dithering
+* High-speed connection to 58mm Bluetooth thermal receipt printers (384 dots/pixels printable width).
+* **Printer Memory**: The last selected printer is automatically placed at the top of the connection list with a star `★` icon (`[Last Selected]`) and restored on app launch.
+* **8 Selectable Dithering / Bitmap Rendering Styles**:
+  1. *Atkinson Dithering* (Recommended for high contrast and sharp line clarity)
+  2. *Floyd-Steinberg Dithering* (Smooth 2D error diffusion)
+  3. *Stucki Dithering* (High-definition 3-row diffusion)
+  4. *Jarvis-Judice-Ninke Dithering* (Soft 12-neighbor diffusion)
+  5. *Burkes Dithering* (Fast 2-row diffusion)
+  6. *Sierra Dithering* (Balanced 2-row error distribution)
+  7. *Halftone Bayer* (Retro comic book screen print effect)
+  8. *High Contrast Threshold* (Pure 1-bit Black & White)
+* In-page dithering selector for real-time live preview updating.
+* **Grayscale** rendering option for monochrome previews and prints.
 
 ---
 
-## 📄 Crediti & Dichiarazione di Non Affiliazione
+## 🛠️ Tech Stack & Dependencies
 
-* **Scryfall API**: Tutti i dati delle carte, i costi di mana e le immagini di anteprima sono forniti da [Scryfall](https://scryfall.com/).
-* **Mana Font**: I simboli mana e le icone di azionamento utilizzano il font creato da [Andrew S. Gibson / Mana Graphics](https://andrewg.ibson.name/mana/).
-* **Libreria ESC/POS**: Integrazione per la stampa Bluetooth fornita da [DantSu ESCPOS-ThermalPrinter-Android](https://github.com/DantSu/ESCPOS-ThermalPrinter-Android).
-* **Wizards of the Coast**: *Magic: The Gathering* è un marchio registrato © di Wizards of the Coast LLC, una controllata di Hasbro, Inc. Questa applicazione non è affiliata, approvata né sponsorizzata da Wizards of the Coast.
+* **Language**: [Kotlin](https://kotlinlang.org/)
+* **Architecture**: Android Jetpack, Coroutines & LifecycleScope
+* **Networking & API**: [Retrofit 2](https://square.github.io/retrofit/) & [Gson Converter](https://github.com/google/gson)
+* **Image Loading**: [Coil 2.x](https://coil-kt.github.io/coil/)
+* **Thermal Printing**: [DantSu ESCPOS Thermal Printer Android](https://github.com/DantSu/ESCPOS-ThermalPrinter-Android)
+* **Card Data Source**: [Scryfall API](https://scryfall.com/docs/api)
+* **Mana Symbols Font**: [Mana Font](https://andrewg.ibson.name/mana/) by Andrew S. Gibson
+
+---
+
+## 📄 Credits & Disclaimer
+
+* **Scryfall API**: All card data, mana costs, and artwork crops are powered by [Scryfall](https://scryfall.com/).
+* **Mana Font**: Mana symbols and action icons utilize the font created by [Andrew S. Gibson / Mana Graphics](https://andrewg.ibson.name/mana/).
+* **ESC/POS Printing Library**: Bluetooth printing integration provided by [DantSu ESCPOS-ThermalPrinter-Android](https://github.com/DantSu/ESCPOS-ThermalPrinter-Android).
+* **Wizards of the Coast**: *Magic: The Gathering* is TM & © Wizards of the Coast LLC, a subsidiary of Hasbro, Inc. This application is unaffiliated with, endorsed, or sponsored by Wizards of the Coast.

@@ -23,9 +23,6 @@
         android:supportsRtl="true"
         android:theme="@style/Theme.MTGCheck">
         <activity
-            android:name=".PrintQueueActivity"
-            android:exported="false" />
-        <activity
             android:name=".HistoryActivity"
             android:exported="false" />
 

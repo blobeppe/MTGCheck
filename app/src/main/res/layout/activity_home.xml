@@ -26,13 +26,6 @@
         android:text="@string/nav_search" />
 
     <Button
-        android:id="@+id/queueButton"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginBottom="10dp"
-        android:text="Coda di Stampa &amp; Decklist" />
-
-    <Button
         android:id="@+id/discord"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"

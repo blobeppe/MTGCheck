@@ -52,8 +52,8 @@ class momirvigsionary : AppCompatActivity() {
             "Floyd-Steinberg Dithering",
             "Stucki Dithering (Alta Definizione)",
             "Jarvis-Judice-Ninke Dithering",
-            "Burkes Dithering (Veloce)",
-            "Sierra Dithering (Equilibrato)",
+            "Burkes Dithering ",
+            "Sierra Dithering ",
             "Halftone (Bayer Retino)",
             "Soglia Bianco/Nero (High Contrast)"
         )
